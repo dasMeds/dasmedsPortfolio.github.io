@@ -6,6 +6,8 @@ $nav = $portfolioData['navigation'] ?? [];
 $links = $nav['links'] ?? [];
 $socials = $portfolioData['contact']['socials'] ?? [];
 $resumeHref = $portfolioData['resume'] ?? '';
+$jsPath = __DIR__ . '/../public/build/main.js';
+$jsVersion = is_file($jsPath) ? (string) filemtime($jsPath) : '1';
 ?>
 <footer class="site-footer">
     <div class="container">
@@ -48,6 +50,6 @@ $resumeHref = $portfolioData['resume'] ?? '';
     </div>
 </footer>
 </div>
-<script src="/build/main.js"></script>
+<script src="/build/main.js?v=<?= e($jsVersion) ?>"></script>
 </body>
 </html>

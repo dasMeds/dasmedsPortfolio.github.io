@@ -1,4 +1,57 @@
+import { gsap } from 'gsap';
 import { copyText } from './repositories.js';
+
+function initFxToggle() {
+    const toggle = document.querySelector('.fx-toggle');
+    if (!toggle) return;
+
+    const label = toggle.querySelector('.fx-toggle-label');
+    const labelOn = toggle.dataset.labelOn || '';
+    const labelOff = toggle.dataset.labelOff || '';
+
+    const applyFx = (enabled, persist = false) => {
+        document.documentElement.dataset.fx = enabled ? 'on' : 'off';
+        toggle.setAttribute('aria-pressed', String(enabled));
+        if (label) label.textContent = enabled ? labelOn : labelOff;
+        if (persist) {
+            try {
+                window.localStorage.setItem('dasmeds-fx', enabled ? 'on' : 'off');
+            } catch {
+                // Ignore storage restrictions
+            }
+        }
+    };
+
+    applyFx(document.documentElement.dataset.fx !== 'off', false);
+    toggle.addEventListener('click', () => {
+        applyFx(document.documentElement.dataset.fx === 'off', true);
+    });
+}
+
+function initCameraReticle() {
+    const reticle = document.querySelector('#camera-reticle');
+    const coords = document.querySelector('#reticle-coords');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    if (!reticle || reducedMotion || !finePointer) return;
+
+    const moveX = gsap.quickTo(reticle, 'x', { duration: 0.14, ease: 'power3.out' });
+    const moveY = gsap.quickTo(reticle, 'y', { duration: 0.14, ease: 'power3.out' });
+    const lockSelector = '.card, .poster-card, .btn, .cert-featured-card';
+
+    window.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse') return;
+        const target = event.target instanceof Element ? event.target : null;
+        const hideOnInput = Boolean(target?.closest('input, textarea, video'));
+        reticle.classList.toggle('is-visible', !hideOnInput);
+        reticle.classList.toggle('is-locked', Boolean(target?.closest(lockSelector)));
+        moveX(event.clientX - 15);
+        moveY(event.clientY - 15);
+        if (coords) {
+            coords.textContent = `${String(Math.round(event.clientX)).padStart(4, '0')}:${String(Math.round(event.clientY)).padStart(4, '0')}`;
+        }
+    }, { passive: true });
+}
 
 function initLightbox() {
     const modal = document.querySelector('#poster-modal');
@@ -232,7 +285,27 @@ function initContact() {
     const form = document.querySelector('#contact-form');
     const feedback = document.querySelector('#contact-feedback');
     const submitBtn = document.querySelector('#contact-submit');
+    const waveformBars = [...document.querySelectorAll('#tx-waveform .tx-waveform-bars i')];
     if (!form || !feedback || !submitBtn) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (waveformBars.length && !reducedMotion) {
+        form.addEventListener('input', event => {
+            const target = event.target;
+            if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+            const value = target.value;
+            waveformBars.forEach((bar, index) => {
+                const sample = value.charCodeAt((index * 7) % Math.max(value.length, 1)) || 0;
+                const scale = value.length ? 0.22 + ((sample + index * 19) % 78) / 100 : 0.22;
+                gsap.to(bar, {
+                    scaleY: scale,
+                    opacity: value.length ? 0.45 + scale * 0.55 : 0.4,
+                    duration: 0.16,
+                    overwrite: true
+                });
+            });
+        });
+    }
 
     const validationError = form.dataset.validationError || '';
     const sendingLabel = form.dataset.sendingLabel || '';
@@ -309,6 +382,8 @@ function initClocks() {
 }
 
 export function initInteractions() {
+    initFxToggle();
+    initCameraReticle();
     initLightbox();
     initMobileDrawer();
     initMagneticButtons();

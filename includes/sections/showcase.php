@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 $sectionMeta = $portfolioData['sections']['showcase'] ?? [];
 $playerMeta = $sectionMeta['player'] ?? [];
+$hud = $portfolioData['site']['hud'] ?? [];
 $posters = $portfolioData['posters'] ?? [];
 $videos = $portfolioData['videos'] ?? [];
 
@@ -23,7 +24,7 @@ foreach ($rawCategories as $cat => $count) {
         $otherCount += $count;
     }
 }
-$otherLabel = (string) ($sectionMeta['filterOtherLabel'] ?? 'Other');
+$otherLabel = (string) ($sectionMeta['filterOtherLabel'] ?? '');
 $showPosterFilters = count($majorCategories) + ($otherCount >= 2 ? 1 : 0) >= 2;
 
 $featuredVideoIndex = 0;
@@ -38,7 +39,7 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
 <section id="posters" class="section container">
     <header class="section-header" data-reveal>
         <div class="section-header-main">
-            <span class="eyebrow"><?= e($sectionMeta['label'] ?? '') ?></span>
+            <span class="eyebrow" data-scramble><?= e($sectionMeta['label'] ?? '') ?></span>
             <h2 class="section-title"><?= e($sectionMeta['title'] ?? '') ?></h2>
             <?php if (!empty($sectionMeta['subtitle'])): ?>
             <p class="section-subtitle"><?= e($sectionMeta['subtitle']) ?></p>
@@ -113,6 +114,7 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
                     loading="lazy"
                     decoding="async"
                 >
+                <span class="poster-focus-frame" aria-hidden="true"></span>
             </span>
             <span class="poster-meta">
                 <span class="poster-category"><?= sprintf('%02d', $index + 1) ?> · <?= e($category) ?></span>
@@ -159,9 +161,13 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
             </span>
         </div>
 
-        <div class="card video-player-card" id="demoreel-card" data-reveal>
+        <div class="card crt-monitor-deck" id="demoreel-card" data-reveal>
             <div class="video-toolbar">
-                <span id="timeline-title"><?= e($firstVideo['title'] ?? '') ?></span>
+                <div class="crt-toolbar-left">
+                    <span class="crt-power-led" aria-hidden="true"></span>
+                    <span class="crt-rec-pill"><i class="vf-rec-dot" aria-hidden="true"></i><?= e($hud['recLabel'] ?? '') ?></span>
+                    <span id="timeline-title"><?= e($firstVideo['title'] ?? '') ?></span>
+                </div>
                 <span>
                     <span class="video-software"><?= e(implode(', ', $firstVideo['software'] ?? [])) ?></span>
                     · <span id="video-duration">--:--</span>
@@ -170,7 +176,7 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
 
             <div class="video-player-layout">
                 <div class="video-player-primary">
-                    <div class="video-stage">
+                    <div class="video-stage crt-screen">
                         <video
                             id="timeline-player"
                             class="portfolio-video"
@@ -183,6 +189,9 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
                         >
                             <source src="<?= e($firstVideo['src'] ?? '') ?>" type="video/mp4">
                         </video>
+
+                        <span class="crt-static-burst" aria-hidden="true"></span>
+                        <span class="crt-screen-vignette" aria-hidden="true"></span>
 
                         <button class="video-tap-overlay" id="video-tap-to-play" type="button">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
@@ -257,7 +266,7 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
                         <span class="timeline-clip-info">
                             <span class="timeline-clip-name"><?= e($video['shortTitle'] ?? '') ?></span>
                             <span class="timeline-clip-meta">
-                                <?= sprintf('%02d', $index + 1) ?> · <?= e($video['channel'] ?? '') ?>
+                                CH-<?= sprintf('%02d', $index + 1) ?> · <?= e($video['channel'] ?? '') ?>
                             </span>
                         </span>
                     </button>

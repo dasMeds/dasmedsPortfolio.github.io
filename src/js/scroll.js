@@ -1,9 +1,12 @@
 import Lenis from 'lenis';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function initScroll() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lenis = null;
-    let rafId = 0;
 
     if (!reducedMotion) {
         lenis = new Lenis({
@@ -11,11 +14,10 @@ export function initScroll() {
             syncTouch: false
         });
 
-        const raf = time => {
-            lenis.raf(time);
-            rafId = window.requestAnimationFrame(raf);
-        };
-        rafId = window.requestAnimationFrame(raf);
+        lenis.on('scroll', ScrollTrigger.update);
+        const tick = time => lenis.raf(time * 1000);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
 
         document.addEventListener('portfolio:scroll-lock', event => {
             if (event.detail?.locked) lenis.stop();
@@ -28,22 +30,38 @@ export function initScroll() {
         });
 
         window.addEventListener('pagehide', () => {
-            window.cancelAnimationFrame(rafId);
+            gsap.ticker.remove(tick);
             lenis.destroy();
         }, { once: true });
     }
 
     const navLinks = [...document.querySelectorAll('.nav-link[data-nav-section]')];
     const sections = [...document.querySelectorAll('main section[id]')];
-    if (navLinks.length && sections.length && 'IntersectionObserver' in window) {
+    const hudChannel = document.querySelector('#hud-channel');
+    const hudChannelBottom = document.querySelector('#hud-channel-bottom');
+    const channelsMap = window.portfolioData?.site?.hud?.channels || {};
+
+    if (sections.length && 'IntersectionObserver' in window) {
         let activeId = 'home';
 
-        const setActiveLink = id => {
+        const setActiveChannel = id => {
             if (id === activeId) return;
             activeId = id;
+
             navLinks.forEach(link => {
                 link.classList.toggle('is-active', link.dataset.navSection === id);
             });
+
+            const label = channelsMap[id];
+            if (label) {
+                if (hudChannel) {
+                    hudChannel.textContent = label;
+                    hudChannel.classList.add('is-snapping');
+                    window.setTimeout(() => hudChannel.classList.remove('is-snapping'), 160);
+                }
+                if (hudChannelBottom) hudChannelBottom.textContent = label;
+            }
+
             window.dispatchEvent(new CustomEvent('portfolio:section-change', {
                 detail: { id }
             }));
@@ -55,7 +73,7 @@ export function initScroll() {
                 .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))[0];
 
             if (visible?.target.id) {
-                setActiveLink(visible.target.id);
+                setActiveChannel(visible.target.id);
             }
         }, {
             rootMargin: '-35% 0px -55% 0px',

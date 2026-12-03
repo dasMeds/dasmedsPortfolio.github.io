@@ -2,17 +2,34 @@
 declare(strict_types=1);
 
 $site = $portfolioData['site'] ?? [];
+$hud = $site['hud'] ?? [];
 $nav = $portfolioData['navigation'] ?? [];
 $links = $nav['links'] ?? [];
 $cta = $nav['cta'] ?? [];
 $resumeHref = $portfolioData['resume'] ?? '';
+$defaultChannel = $hud['channels']['home'] ?? '';
 ?>
+<div class="viewfinder-frame" aria-hidden="true">
+    <span class="vf-bracket vf-tl"></span>
+    <span class="vf-bracket vf-tr"></span>
+    <span class="vf-bracket vf-bl"></span>
+    <span class="vf-bracket vf-br"></span>
+    <div class="vf-bottom-bar">
+        <span class="vf-rec"><i class="vf-rec-dot"></i><?= e($hud['recLabel'] ?? '') ?></span>
+        <span class="vf-channel" id="hud-channel-bottom"><?= e($defaultChannel) ?></span>
+        <span class="vf-fps"><?= e($hud['fpsLabel'] ?? '') ?></span>
+    </div>
+</div>
+
 <header class="site-nav">
     <div class="container">
         <nav class="nav-bar" aria-label="<?= e($nav['ariaPrimary'] ?? '') ?>">
-            <a href="#home" class="brand-logo">
-                <?= e($site['brand'] ?? '') ?><span><?= e($site['brandDot'] ?? '') ?></span>
-            </a>
+            <div class="nav-left">
+                <a href="#home" class="brand-logo">
+                    <?= e($site['brand'] ?? '') ?><span><?= e($site['brandDot'] ?? '') ?></span>
+                </a>
+                <span class="nav-channel-pill" id="hud-channel"><?= e($defaultChannel) ?></span>
+            </div>
 
             <div class="nav-links" id="nav-links">
                 <?php foreach ($links as $link): ?>
@@ -20,11 +37,26 @@ $resumeHref = $portfolioData['resume'] ?? '';
                     href="<?= e($link['href'] ?? '#home') ?>"
                     class="nav-link"
                     data-nav-section="<?= e($link['section'] ?? '') ?>"
-                ><?= e($link['label'] ?? '') ?></a>
+                >
+                    <span class="nav-ch"><?= e($link['channel'] ?? '') ?></span>
+                    <span><?= e($link['label'] ?? '') ?></span>
+                </a>
                 <?php endforeach; ?>
             </div>
 
             <div class="nav-actions">
+                <button
+                    class="fx-toggle"
+                    type="button"
+                    aria-label="<?= e($hud['fxAria'] ?? '') ?>"
+                    aria-pressed="true"
+                    data-label-on="<?= e($hud['fxLabelOn'] ?? '') ?>"
+                    data-label-off="<?= e($hud['fxLabelOff'] ?? '') ?>"
+                >
+                    <span class="fx-dot" aria-hidden="true"></span>
+                    <span class="fx-toggle-label"><?= e($hud['fxLabelOn'] ?? '') ?></span>
+                </button>
+
                 <button
                     class="theme-toggle"
                     type="button"
@@ -68,9 +100,15 @@ $resumeHref = $portfolioData['resume'] ?? '';
 <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
     <nav class="mobile-drawer-links" aria-label="<?= e($nav['ariaMobile'] ?? '') ?>">
         <?php foreach ($links as $link): ?>
-        <a href="<?= e($link['href'] ?? '#home') ?>"><?= e($link['label'] ?? '') ?></a>
+        <a href="<?= e($link['href'] ?? '#home') ?>">
+            <span class="mobile-ch"><?= e($link['channel'] ?? '') ?></span>
+            <span><?= e($link['label'] ?? '') ?></span>
+        </a>
         <?php endforeach; ?>
-        <a href="<?= e($cta['href'] ?? '#contact') ?>"><?= e($cta['label'] ?? '') ?></a>
+        <a href="<?= e($cta['href'] ?? '#contact') ?>">
+            <span class="mobile-ch"><?= e($cta['channel'] ?? '') ?></span>
+            <span><?= e($cta['label'] ?? '') ?></span>
+        </a>
         <?php if ($resumeHref !== ''): ?>
         <a href="<?= e($resumeHref) ?>" download><?= e($nav['resumeLabel'] ?? '') ?></a>
         <?php endif; ?>

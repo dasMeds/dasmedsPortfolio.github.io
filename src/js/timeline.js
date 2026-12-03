@@ -95,6 +95,12 @@ export function initVideoTimeline() {
         }
 
         player.poster = poster;
+        if (videoStage) {
+            videoStage.classList.remove('is-switching');
+            void videoStage.offsetWidth;
+            videoStage.classList.add('is-switching');
+            window.setTimeout(() => videoStage.classList.remove('is-switching'), 180);
+        }
         if (!player.currentSrc.endsWith(src)) {
             player.pause();
             player.src = src;

@@ -20,6 +20,8 @@ function resolve_stat_value(array $stat, array $portfolioData): string
         $value = count($issuers);
     } elseif ($source === 'repositories_total') {
         $value = count($portfolioData['repositories'] ?? []);
+    } elseif ($source === 'creative_total') {
+        $value = count($portfolioData['posters'] ?? []) + count($portfolioData['videos'] ?? []);
     } else {
         $value = (int) ($stat['value'] ?? 0);
     }

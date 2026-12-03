@@ -3,13 +3,14 @@ declare(strict_types=1);
 
 $about = $portfolioData['about'] ?? [];
 $site = $portfolioData['site'] ?? [];
+$hud = $site['hud'] ?? [];
 $image = $about['image'] ?? [];
 $stacks = $about['stacks'] ?? [];
 ?>
 <section id="about" class="section container">
     <header class="section-header" data-reveal>
         <div class="section-header-main">
-            <span class="eyebrow"><?= e($about['label'] ?? '') ?></span>
+            <span class="eyebrow" data-scramble><?= e($about['label'] ?? '') ?></span>
             <h2 class="section-title"><?= e($about['title'] ?? '') ?></h2>
         </div>
         <div class="section-header-aside">
@@ -54,15 +55,22 @@ $stacks = $about['stacks'] ?? [];
         </div>
 
         <aside class="about-portrait-col" data-reveal>
-            <figure class="portrait-frame">
-                <img
-                    src="<?= e($image['src'] ?? '') ?>"
-                    alt="<?= e($image['alt'] ?? '') ?>"
-                    width="1080"
-                    height="810"
-                    loading="lazy"
-                    decoding="async"
-                >
+            <figure class="portrait-frame vf-portrait">
+                <div class="vf-portrait-hud" aria-hidden="true">
+                    <span class="vf-af-badge"><?= e($hud['afLockLabel'] ?? '') ?></span>
+                    <span class="vf-spec"><?= e($hud['cameraSpec'] ?? '') ?></span>
+                </div>
+                <div class="vf-portrait-media">
+                    <img
+                        src="<?= e($image['src'] ?? '') ?>"
+                        alt="<?= e($image['alt'] ?? '') ?>"
+                        width="1080"
+                        height="810"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                    <span class="vf-focus-box" aria-hidden="true"></span>
+                </div>
                 <figcaption class="portrait-caption">
                     <span><?= e($image['caption'] ?? '') ?></span>
                     <span><?= e($image['tag'] ?? '') ?></span>
