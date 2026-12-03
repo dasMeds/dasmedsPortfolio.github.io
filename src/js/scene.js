@@ -88,6 +88,7 @@ export function initScene() {
     let frameId = 0;
     let running = false;
     let lastTime = performance.now();
+    let smoothedAudioEnergy = 0;
 
     const positionOrbBase = () => {
         const viewHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -146,16 +147,18 @@ export function initScene() {
         lastTime = now;
 
         currentPointer.lerp(targetPointer, 0.04);
-        const audioEnergy = Number(window.__crtAudioEnergy || 0);
-        const spinBoost = 1 + audioEnergy * 2.2;
+        const targetEnergy = Number(window.__crtAudioEnergy || 0);
+        smoothedAudioEnergy += (targetEnergy - smoothedAudioEnergy) * 0.055;
+        const breathe = Math.sin(now * 0.0032) * 0.025 * smoothedAudioEnergy;
+        const spinBoost = 1 + smoothedAudioEnergy * 0.95;
         sculpture.rotation.y += dt * 0.13 * spinBoost;
         sculpture.rotation.z += dt * 0.07 * spinBoost;
         sculpture.rotation.x += (currentPointer.y * 0.12 - sculpture.rotation.x) * 0.03;
-        outer.scale.setScalar(1 + audioEnergy * 0.065);
-        inner.scale.setScalar(1 + audioEnergy * 0.14);
-        reticleRing.scale.setScalar(1 + audioEnergy * 0.09);
-        reticleRing.rotation.z -= dt * (0.18 + audioEnergy * 0.35);
-        dustPoints.rotation.y += dt * (0.025 + audioEnergy * 0.08);
+        outer.scale.setScalar(1 + smoothedAudioEnergy * 0.045 + breathe);
+        inner.scale.setScalar(1 + smoothedAudioEnergy * 0.085 + breathe * 1.4);
+        reticleRing.scale.setScalar(1 + smoothedAudioEnergy * 0.055 + breathe);
+        reticleRing.rotation.z -= dt * (0.18 + smoothedAudioEnergy * 0.18);
+        dustPoints.rotation.y += dt * (0.025 + smoothedAudioEnergy * 0.04);
 
         const base = positionOrbBase();
         orb.position.x += (base.x + currentPointer.x * 0.18 - orb.position.x) * 0.05;

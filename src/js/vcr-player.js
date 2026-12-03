@@ -19,6 +19,7 @@ export function initVcrPlayer() {
     const nextBtn = deck.querySelector('#vcr-next');
     const shuffleBtn = deck.querySelector('#vcr-shuffle');
     const vintageBtn = deck.querySelector('#vcr-vintage-eq');
+    const cassetteWidget = document.querySelector('#cassette-widget');
     const queueToggle = deck.querySelector('#vcr-queue-toggle');
     const queueDrawer = deck.querySelector('#vcr-queue-drawer');
     const closeBtn = deck.querySelector('#vcr-close');
@@ -70,9 +71,6 @@ export function initVcrPlayer() {
         if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(clamped);
         if (isPlaying && synthGain && audioCtx) {
             synthGain.gain.setTargetAtTime(Math.max(0, Math.min(0.055, vol * 0.055)), audioCtx.currentTime, 0.08);
-        }
-        if (tapeHumGain && audioCtx) {
-            tapeHumGain.gain.setTargetAtTime(isPlaying && vintageEq ? Math.max(0.015, Math.min(0.055, vol * 0.065)) : 0, audioCtx.currentTime, 0.08);
         }
     };
 
@@ -130,8 +128,8 @@ export function initVcrPlayer() {
             const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = noiseBuffer.getChannelData(0);
             for (let i = 0; i < bufferSize; i += 1) {
-                const crackle = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.95 : 0;
-                data[i] = (Math.random() * 2 - 1) * 0.32 + crackle;
+                const crackle = Math.random() > 0.994 ? (Math.random() * 2 - 1) * 0.95 : 0;
+                data[i] = (Math.random() * 2 - 1) * 0.35 + crackle;
             }
             tapeNoiseNode = audioCtx.createBufferSource();
             tapeNoiseNode.buffer = noiseBuffer;
@@ -139,14 +137,14 @@ export function initVcrPlayer() {
 
             const bp = audioCtx.createBiquadFilter();
             bp.type = 'bandpass';
-            bp.frequency.value = 1450;
-            bp.Q.value = 0.7;
+            bp.frequency.value = 1400;
+            bp.Q.value = 0.65;
 
             const humOsc = audioCtx.createOscillator();
             humOsc.type = 'sine';
             humOsc.frequency.value = 60;
             const humGain = audioCtx.createGain();
-            humGain.gain.value = 0.12;
+            humGain.gain.value = 0.14;
 
             tapeHumGain = audioCtx.createGain();
             tapeHumGain.gain.value = 0;
@@ -158,16 +156,17 @@ export function initVcrPlayer() {
             tapeNoiseNode.start();
             humOsc.start();
         }
-        tapeHumGain.gain.setTargetAtTime(vintageEq ? Math.max(0.015, Math.min(0.055, vol * 0.065)) : 0, audioCtx.currentTime, 0.08);
+        tapeHumGain.gain.setTargetAtTime(vintageEq ? Math.max(0.02, Math.min(0.06, vol * 0.07)) : 0, audioCtx.currentTime, 0.08);
     };
 
     const syncAudioFilter = () => {
-        if (!audioHp || !audioLp || !audioCtx) return;
-        audioHp.frequency.setTargetAtTime(vintageEq ? 320 : 20, audioCtx.currentTime, 0.08);
-        audioLp.frequency.setTargetAtTime(vintageEq ? 2400 : 18000, audioCtx.currentTime, 0.08);
-        if (tapeHumGain) {
+        if (audioHp && audioLp && audioCtx) {
+            audioHp.frequency.setTargetAtTime(vintageEq ? 340 : 20, audioCtx.currentTime, 0.08);
+            audioLp.frequency.setTargetAtTime(vintageEq ? 2200 : 18000, audioCtx.currentTime, 0.08);
+        }
+        if (tapeHumGain && audioCtx) {
             const vol = currentVolumePct / 100;
-            tapeHumGain.gain.setTargetAtTime(isPlaying && vintageEq ? Math.max(0.015, Math.min(0.055, vol * 0.065)) : 0, audioCtx.currentTime, 0.08);
+            tapeHumGain.gain.setTargetAtTime(isPlaying && vintageEq ? Math.max(0.02, Math.min(0.06, vol * 0.07)) : 0, audioCtx.currentTime, 0.08);
         }
     };
 
@@ -227,6 +226,7 @@ export function initVcrPlayer() {
         isPlaying = true;
         deck.classList.add('is-playing');
         deckToggle.classList.add('is-playing');
+        document.body.classList.add('is-music-playing');
         if (playBtn) playBtn.textContent = '❚❚';
 
         const playIndex = currentIndex;
@@ -349,6 +349,7 @@ export function initVcrPlayer() {
         isPlaying = false;
         deck.classList.remove('is-playing');
         deckToggle.classList.remove('is-playing');
+        document.body.classList.remove('is-music-playing');
         if (playBtn) playBtn.textContent = '▶';
         stopAudioEngines();
     };
@@ -371,6 +372,20 @@ export function initVcrPlayer() {
         selectTrack(currentIndex + 1, isPlaying);
     };
 
+    vintageBtn?.addEventListener('click', () => {
+        vintageEq = !vintageEq;
+        vintageBtn.setAttribute('aria-pressed', String(vintageEq));
+        vintageBtn.textContent = vintageEq ? 'EQ: CRT' : 'EQ: HI-FI';
+        syncAudioFilter();
+        if (isPlaying) {
+            ensureVintageNoise(currentVolumePct / 100);
+        }
+    });
+
+    cassetteWidget?.addEventListener('click', () => {
+        setOpen(deck.dataset.open !== 'true');
+    });
+
     deckToggle.addEventListener('click', () => {
         setOpen(deck.dataset.open !== 'true');
     });
@@ -388,18 +403,6 @@ export function initVcrPlayer() {
     shuffleBtn?.addEventListener('click', () => {
         isShuffle = !isShuffle;
         shuffleBtn.setAttribute('aria-pressed', String(isShuffle));
-    });
-
-    vintageBtn?.addEventListener('click', () => {
-        vintageEq = !vintageEq;
-        vintageBtn.setAttribute('aria-pressed', String(vintageEq));
-        vintageBtn.textContent = vintageEq ? 'EQ: CRT' : 'EQ: HI-FI';
-        syncAudioFilter();
-        if (isPlaying) {
-            ensureVintageNoise(currentVolumePct / 100);
-        } else if (tapeHumGain && audioCtx) {
-            tapeHumGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
-        }
     });
 
     if (volOsdEl) {

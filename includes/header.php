@@ -65,9 +65,29 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
         d="M0 0 H1000 V1000 H0 Z M74 26 C340 8 660 8 926 26 C970 30 984 52 989 112 C998 370 998 630 989 888 C984 948 970 970 926 974 C660 992 340 992 74 974 C30 970 16 948 11 888 C2 630 2 370 11 112 C16 52 30 30 74 26 Z"
     />
 </svg>
-<div class="scroll-status" id="scroll-status" aria-hidden="true">
+<div class="scroll-status" id="scroll-status">
+    <button type="button" class="cassette-widget" id="cassette-widget" aria-label="Toggle tape deck music player" title="Toggle Tape Deck">
+        <svg viewBox="0 0 88 54" width="64" height="39" aria-hidden="true">
+            <rect x="2" y="2" width="84" height="50" rx="5" fill="#191A1D" stroke="#A3A380" stroke-width="2"/>
+            <rect x="10" y="9" width="68" height="24" rx="2" fill="#0B0B0D" stroke="#606040" stroke-width="1.5"/>
+            <rect x="33" y="15" width="22" height="12" rx="1.5" fill="#191A1D" stroke="#606040" stroke-width="1"/>
+            <g class="cassette-reel" id="cassette-reel-left">
+                <circle cx="24" cy="21" r="7" fill="none" stroke="#EFEBCE" stroke-width="1.8"/>
+                <line x1="24" y1="15" x2="24" y2="27" stroke="#A3A380" stroke-width="1.4"/>
+                <line x1="18" y1="21" x2="30" y2="21" stroke="#A3A380" stroke-width="1.4"/>
+            </g>
+            <g class="cassette-reel" id="cassette-reel-right">
+                <circle cx="64" cy="21" r="7" fill="none" stroke="#EFEBCE" stroke-width="1.8"/>
+                <line x1="64" y1="15" x2="64" y2="27" stroke="#A3A380" stroke-width="1.4"/>
+                <line x1="58" y1="21" x2="70" y2="21" stroke="#A3A380" stroke-width="1.4"/>
+            </g>
+            <polygon points="18,52 24,41 64,41 70,52" fill="#0B0B0D" stroke="#606040" stroke-width="1.2"/>
+            <circle cx="30" cy="46.5" r="1.8" fill="#D7CE93"/>
+            <circle cx="58" cy="46.5" r="1.8" fill="#D7CE93"/>
+        </svg>
+    </button>
     <span class="scroll-status-label" id="scroll-status-timecode">00:00:00 · SRC:PC</span>
-    <div class="scroll-status-blocks" id="scroll-status-blocks">
+    <div class="scroll-status-blocks" id="scroll-status-blocks" aria-hidden="true">
         <?php for ($i = 0; $i < 14; $i++): ?>
         <span class="scroll-block<?= $i === 0 ? ' is-lit' : '' ?>"></span>
         <?php endfor; ?>

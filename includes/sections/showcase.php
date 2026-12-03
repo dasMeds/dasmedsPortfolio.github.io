@@ -85,7 +85,7 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
         <div class="vhs-canvas-wrap">
             <canvas class="vhs-canvas" id="vhs-canvas"></canvas>
             <div class="vhs-hud-top">
-                <span class="mono-meta">[SCROLL / DRAG · CLICK TAPE]</span>
+                <span class="mono-meta">[◀ / ▶ · CLICK TAPE]</span>
                 <div class="vhs-nav-btns">
                     <button type="button" class="vcr-btn" id="vhs-prev" aria-label="Previous tape">◀</button>
                     <button type="button" class="vcr-btn" id="vhs-next" aria-label="Next tape">▶</button>

@@ -91,9 +91,9 @@ export function initScroll() {
 
             const label = channelsMap[id];
             if (label) {
-                triggerStaticBurst(220);
+                triggerStaticBurst(110);
                 document.body.classList.add('is-channel-switching');
-                window.setTimeout(() => document.body.classList.remove('is-channel-switching'), 220);
+                window.setTimeout(() => document.body.classList.remove('is-channel-switching'), 150);
                 if (hudChannel) {
                     hudChannel.textContent = label;
                     hudChannel.classList.add('is-snapping');
