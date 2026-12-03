@@ -149,7 +149,7 @@ export function initVcrPlayer() {
         if (artistEl) artistEl.textContent = [track.artist, track.album].filter(Boolean).join(' · ');
         if (counterEl) counterEl.textContent = `${pad2(currentIndex + 1)} / ${pad2(tracks.length)}`;
         if (timecodeEl) timecodeEl.textContent = '00:00 / 00:00';
-        if (cassetteLabel) cassetteLabel.textContent = `TAPE // ${(track.title || '').toUpperCase()}`;
+        if (cassetteLabel) cassetteLabel.textContent = `${(track.title || '').toUpperCase()}`;
         if (externalEl && track.externalUrl) externalEl.href = track.externalUrl;
 
         queueItems.forEach((item, idx) => {
