@@ -1,35 +1,38 @@
-const themeStorageKey = 'dasmeds-theme';
+const THEME_STORAGE_KEY = 'dasmeds-theme';
 
 export function initTheme() {
     const toggle = document.querySelector('.theme-toggle');
     if (!toggle) return;
 
     const label = toggle.querySelector('.theme-toggle-label');
+
     const applyTheme = (theme, persist = false) => {
-        const isDark = theme === 'dark';
-        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
-        toggle.setAttribute('aria-pressed', String(isDark));
-        toggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} theme`);
-        if (label) label.textContent = isDark ? 'Light mode' : 'Dark mode';
+        const isLight = theme === 'light';
+        const resolved = isLight ? 'light' : 'dark';
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+        toggle.setAttribute('aria-pressed', String(isLight));
+        toggle.setAttribute('aria-label', `Switch to ${isLight ? 'dark' : 'light'} theme`);
+        if (label) label.textContent = isLight ? 'Dark' : 'Light';
 
         if (persist) {
             try {
-                window.localStorage.setItem(themeStorageKey, isDark ? 'dark' : 'light');
+                window.localStorage.setItem(THEME_STORAGE_KEY, resolved);
             } catch (error) {
-                console.warn('Theme preference could not be saved for the next visit.', error);
+                console.warn('Theme preference could not be persisted.', error);
             }
         }
 
         window.dispatchEvent(new CustomEvent('portfolio:theme-change', {
-            detail: { theme: isDark ? 'dark' : 'light' }
+            detail: { theme: resolved }
         }));
     };
 
-    // The head bootstrap sets a saved dark preference before CSS loads; otherwise light remains the default.
-    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    const initial = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    applyTheme(initial, false);
+
     toggle.addEventListener('click', () => {
-        const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        applyTheme(nextTheme, true);
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        applyTheme(next, true);
     });
 }

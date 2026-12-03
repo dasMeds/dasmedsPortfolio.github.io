@@ -1,24 +1,27 @@
 <?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/helpers.php';
 $portfolioData = require __DIR__ . '/../data/portfolio-data.php';
+$site = $portfolioData['site'] ?? [];
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="<?= e($site['description'] ?? '') ?>">
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-    <title>dasmeds | Home</title>
+    <title><?= e($site['title'] ?? 'dasmeds') ?></title>
     <script>
         try {
-            if (localStorage.getItem('dasmeds-theme') === 'dark') {
-                document.documentElement.dataset.theme = 'dark';
-            }
+            const saved = localStorage.getItem('dasmeds-theme');
+            document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
         } catch (error) {
-            console.warn('Saved theme could not be read; using the light theme.', error);
+            document.documentElement.dataset.theme = 'dark';
         }
     </script>
     <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/portfolio-overrides.css">
     <script>
         window.portfolioData = <?= json_encode(
             $portfolioData,
@@ -26,4 +29,5 @@ $portfolioData = require __DIR__ . '/../data/portfolio-data.php';
         ) ?>;
     </script>
 </head>
-<body class="continuous-portfolio">
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>

@@ -1,69 +1,68 @@
 import Lenis from 'lenis';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function initScroll() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let lenis;
+    let lenis = null;
+    let rafId = 0;
 
     if (!reducedMotion) {
-        lenis = new Lenis({ autoRaf: false, anchors: true, syncTouch: false });
-        lenis.on('scroll', () => ScrollTrigger.update());
+        lenis = new Lenis({
+            anchors: { offset: -72 },
+            syncTouch: false
+        });
 
-        const tick = time => lenis.raf(time * 1000);
-        gsap.ticker.add(tick);
-        gsap.ticker.lagSmoothing(0);
+        const raf = time => {
+            lenis.raf(time);
+            rafId = window.requestAnimationFrame(raf);
+        };
+        rafId = window.requestAnimationFrame(raf);
 
         document.addEventListener('portfolio:scroll-lock', event => {
             if (event.detail?.locked) lenis.stop();
             else lenis.start();
         });
+
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) lenis.stop();
-            else if (
-                !document.querySelector('.modal.active')
-            ) {
-                lenis.start();
-            }
-        }),
+            else if (!document.querySelector('.modal.is-open')) lenis.start();
+        });
+
         window.addEventListener('pagehide', () => {
-            gsap.ticker.remove(tick);
+            window.cancelAnimationFrame(rafId);
             lenis.destroy();
         }, { once: true });
     }
 
-    const cursor = document.querySelector('.custom-cursor');
-    const finePointer = window.matchMedia('(pointer: fine)').matches;
-    if (cursor && finePointer && !reducedMotion) {
-        const moveX = gsap.quickTo(cursor, 'x', { duration: 0.16, ease: 'power3.out' });
-        const moveY = gsap.quickTo(cursor, 'y', { duration: 0.16, ease: 'power3.out' });
-        const interactiveSelector = 'a, button, .poster-card, .cert-row, .timeline-clip, [role="button"]';
-        document.body.classList.add('has-custom-cursor');
+    const navLinks = [...document.querySelectorAll('.nav-link[data-nav-section]')];
+    const sections = [...document.querySelectorAll('main section[id]')];
+    if (navLinks.length && sections.length && 'IntersectionObserver' in window) {
+        let activeId = 'home';
 
-        window.addEventListener('pointermove', event => {
-            if (event.pointerType !== 'mouse') return;
-            moveX(event.clientX);
-            moveY(event.clientY);
-            const target = event.target instanceof Element ? event.target : null;
-            cursor.classList.toggle('is-visible', !target?.closest('video, input, textarea, select'));
-        }, { passive: true });
-
-        document.addEventListener('pointerover', event => {
-            const target = event.target instanceof Element ? event.target : null;
-            gsap.to(cursor, {
-                scale: target?.closest(interactiveSelector) ? 0.68 : 1,
-                duration: 0.18,
-                overwrite: true
+        const setActiveLink = id => {
+            if (id === activeId) return;
+            activeId = id;
+            navLinks.forEach(link => {
+                link.classList.toggle('is-active', link.dataset.navSection === id);
             });
+            window.dispatchEvent(new CustomEvent('portfolio:section-change', {
+                detail: { id }
+            }));
+        };
+
+        const observer = new IntersectionObserver(entries => {
+            const visible = entries
+                .filter(entry => entry.isIntersecting)
+                .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))[0];
+
+            if (visible?.target.id) {
+                setActiveLink(visible.target.id);
+            }
+        }, {
+            rootMargin: '-35% 0px -55% 0px',
+            threshold: 0
         });
-        document.addEventListener('pointerdown', () => {
-            gsap.to(cursor, { scale: 0.48, duration: 0.12, overwrite: true });
-        });
-        document.addEventListener('pointerup', () => {
-            gsap.to(cursor, { scale: 1, duration: 0.18, overwrite: true });
-        });
+
+        sections.forEach(section => observer.observe(section));
     }
 
     return lenis;

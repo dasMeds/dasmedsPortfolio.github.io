@@ -1,8 +1,4 @@
 import * as THREE from 'three';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function initScene() {
     if (!window.WebGLRenderingContext) return;
@@ -10,19 +6,14 @@ export function initScene() {
     const canvas = document.createElement('canvas');
     canvas.className = 'story-canvas';
     canvas.setAttribute('aria-hidden', 'true');
-    // The canvas sits behind page content and stays decorative for assistive technology.
     document.body.prepend(canvas);
-    const radarPing = document.createElement('div');
-    radarPing.className = 'orb-radar-ping';
-    radarPing.setAttribute('aria-hidden', 'true');
-    document.body.append(radarPing);
 
     let renderer;
     try {
         renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     } catch (error) {
         canvas.remove();
-        console.warn('The decorative 3D canvas is unavailable in this browser.', error);
+        console.warn('Ambient 3D canvas unavailable in this browser.', error);
         return;
     }
 
@@ -32,72 +23,54 @@ export function initScene() {
 
     const orb = new THREE.Group();
     scene.add(orb);
+
     const sculpture = new THREE.Group();
+    sculpture.scale.setScalar(1.38);
     orb.add(sculpture);
-    sculpture.scale.setScalar(1.45);
 
     const outer = new THREE.Mesh(
         new THREE.IcosahedronGeometry(2.15, 2),
         new THREE.MeshBasicMaterial({
-            color: 0x0f172a,
+            color: 0xf4f4f6,
             wireframe: true,
             transparent: true,
-            opacity: 0.5
+            opacity: 0.22
         })
     );
     const inner = new THREE.Mesh(
         new THREE.IcosahedronGeometry(1.35, 1),
         new THREE.MeshBasicMaterial({
-            color: 0x334155,
+            color: 0xc6f94e,
             wireframe: true,
             transparent: true,
-            opacity: 0.34
+            opacity: 0.16
         })
     );
     inner.rotation.set(0.35, 0.6, 0.2);
     sculpture.add(outer, inner);
 
-    const pointer = new THREE.Vector2();
-    const targetPointer = new THREE.Vector2();
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const targetPointer = new THREE.Vector2();
+    const currentPointer = new THREE.Vector2();
+
+    let scrollProgress = 0;
+    let targetScale = 1;
     let frameId = 0;
-    let rendering = false;
-    let scrollTween;
-    let rotationTween;
+    let running = false;
+    let lastTime = performance.now();
 
-    const viewHalfWidth = () =>
-        camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    const updateThemeColors = () => {
+        const styles = getComputedStyle(document.documentElement);
+        const primary = styles.getPropertyValue('--orb-primary').trim() || '#F4F4F6';
+        const secondary = styles.getPropertyValue('--orb-secondary').trim() || '#C6F94E';
+        const primaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-primary-opacity')) || 0.22;
+        const secondaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-secondary-opacity')) || 0.16;
 
-    const viewportWorld = () => ({
-        width: viewHalfWidth() * 2,
-        height: 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
-    });
-
-    const renderFrame = () => {
-        frameId = 0;
-        if (!rendering || document.hidden) return;
-        pointer.lerp(targetPointer, 0.035);
-        sculpture.rotation.x += (pointer.y * 0.12 - sculpture.rotation.x) * 0.025;
-        renderer.render(scene, camera);
-        frameId = window.requestAnimationFrame(renderFrame);
-    };
-
-    const renderStill = () => {
-        if (!document.hidden) renderer.render(scene, camera);
-    };
-
-    const startRendering = () => {
-        if (reducedMotion || document.hidden || rendering) return;
-        rendering = true;
-        rotationTween?.resume();
-        frameId = window.requestAnimationFrame(renderFrame);
-    };
-
-    const stopRendering = () => {
-        rendering = false;
-        window.cancelAnimationFrame(frameId);
-        frameId = 0;
-        rotationTween?.pause();
+        outer.material.color.set(primary);
+        outer.material.opacity = primaryOpacity;
+        inner.material.color.set(secondary);
+        inner.material.opacity = secondaryOpacity;
+        if (reducedMotion) renderer.render(scene, camera);
     };
 
     const resize = () => {
@@ -107,82 +80,55 @@ export function initScene() {
         renderer.setSize(width, height, false);
         camera.aspect = width / Math.max(height, 1);
         camera.updateProjectionMatrix();
-        if (reducedMotion) renderStill();
+        if (reducedMotion) renderer.render(scene, camera);
     };
 
-    const updateTheme = (animate = true) => {
-        const styles = getComputedStyle(document.documentElement);
-        const primary = new THREE.Color(styles.getPropertyValue('--orb-primary').trim());
-        const secondary = new THREE.Color(styles.getPropertyValue('--orb-secondary').trim());
-        const primaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-primary-opacity'));
-        const secondaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-secondary-opacity'));
-        if (animate && !reducedMotion) {
-            gsap.to(outer.material.color, {
-                r: primary.r, g: primary.g, b: primary.b,
-                duration: 0.5
-            });
-            gsap.to(outer.material, {
-                opacity: primaryOpacity,
-                duration: 0.5
-            });
-            gsap.to(inner.material.color, {
-                r: secondary.r, g: secondary.g, b: secondary.b,
-                duration: 0.5
-            });
-            gsap.to(inner.material, {
-                opacity: secondaryOpacity,
-                duration: 0.5
-            });
-        } else {
-            outer.material.color.copy(primary);
-            inner.material.color.copy(secondary);
-            outer.material.opacity = primaryOpacity;
-            inner.material.opacity = secondaryOpacity;
-        }
-        if (reducedMotion) renderStill();
+    const updateScrollPosition = () => {
+        const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        scrollProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    };
+
+    const renderFrame = now => {
+        frameId = 0;
+        if (!running || document.hidden) return;
+
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        currentPointer.lerp(targetPointer, 0.04);
+        sculpture.rotation.y += dt * 0.14;
+        sculpture.rotation.z += dt * 0.08;
+        sculpture.rotation.x += (currentPointer.y * 0.14 - sculpture.rotation.x) * 0.03;
+
+        const viewHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const viewWidth = viewHeight * camera.aspect;
+        const targetX = Math.sin(scrollProgress * Math.PI * 2) * viewWidth * 0.14 + currentPointer.x * 0.22;
+        const targetY = (0.08 - scrollProgress * 0.28) * viewHeight;
+
+        orb.position.x += (targetX - orb.position.x) * 0.06;
+        orb.position.y += (targetY - orb.position.y) * 0.06;
+
+        const nextScale = orb.scale.x + (targetScale - orb.scale.x) * 0.05;
+        orb.scale.setScalar(nextScale);
+
+        renderer.render(scene, camera);
+        frameId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const start = () => {
+        if (reducedMotion || document.hidden || running) return;
+        running = true;
+        lastTime = performance.now();
+        frameId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const stop = () => {
+        running = false;
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
     };
 
     if (!reducedMotion) {
-        // Keyframes carry the oversized sphere along a diagonal path as the document scrolls.
-        const spherePath = gsap.timeline({
-            scrollTrigger: {
-                trigger: document.documentElement,
-                start: 'top top',
-                end: () => `+=${ScrollTrigger.maxScroll(window)}`,
-                scrub: 1,
-                invalidateOnRefresh: true
-            }
-        });
-        const point = (xViewport, yViewport) => ({
-            x: () => xViewport * viewportWorld().width,
-            y: () => -yViewport * viewportWorld().height
-        });
-        spherePath
-            .set(orb.position, point(0.12, -0.04), 0)
-            .to(orb.position, { ...point(-0.15, 0.12), duration: 0.25, ease: 'none' }, 0)
-            .to(orb.position, { ...point(0.15, 0.25), duration: 0.25, ease: 'none' }, 0.25)
-            .to(orb.position, { ...point(0, 0.38), duration: 0.25, ease: 'none' }, 0.5)
-            .to(orb.position, { ...point(-0.12, 0.48), duration: 0.25, ease: 'none' }, 0.75);
-        spherePath.to(sculpture.scale, {
-            x: 2.5, y: 2.5, z: 2.5,
-            duration: 0.25,
-            ease: 'none'
-        }, 0.5).to(sculpture.scale, {
-            x: 1.8, y: 1.8, z: 1.8,
-            duration: 0.25,
-            ease: 'none'
-        }, 0.75);
-        scrollTween = spherePath.scrollTrigger;
-
-        // Full rotations return to the same pose, keeping the wireframe turning without a visible reset.
-        rotationTween = gsap.to(sculpture.rotation, {
-            y: Math.PI * 2,
-            z: Math.PI * 2,
-            duration: 100,
-            ease: 'none',
-            repeat: -1
-        });
-
         window.addEventListener('pointermove', event => {
             if (event.pointerType !== 'mouse') return;
             targetPointer.set(
@@ -190,92 +136,25 @@ export function initScene() {
                 1 - (event.clientY / window.innerHeight) * 2
             );
         }, { passive: true });
+
+        window.addEventListener('scroll', updateScrollPosition, { passive: true });
+        window.addEventListener('portfolio:section-change', event => {
+            const id = event.detail?.id;
+            targetScale = id === 'posters' || id === 'videos' ? 1.12 : 1.0;
+        });
     }
 
-    const handleVisibilityChange = () => {
-        if (document.hidden) {
-            stopRendering();
-        } else if (reducedMotion) {
-            renderStill();
-        } else {
-            startRendering();
-        }
-    };
-
     window.addEventListener('resize', resize, { passive: true });
-    window.addEventListener('portfolio:theme-change', () => updateTheme());
-    window.addEventListener('portfolio:hero-reveal', () => {
-        if (reducedMotion) return;
-        gsap.fromTo(sculpture.scale, {
-            x: 1.78, y: 1.78, z: 1.78
-        }, {
-            x: 1.45, y: 1.45, z: 1.45,
-            duration: 1.15,
-            ease: 'power3.out'
-        });
-    }, { once: true });
-    window.addEventListener('portfolio:section-change', event => {
-        const section = event.detail?.id || 'home';
-        const styles = getComputedStyle(document.documentElement);
-        const base = new THREE.Color(styles.getPropertyValue('--orb-primary').trim());
-        const accent = new THREE.Color(styles.getPropertyValue('--accent-color').trim());
-        const choreography = {
-            home: { scale: 1.02, speed: 0.9 },
-            about: { scale: 0.96, speed: 0.76 },
-            experience: { scale: 1, speed: 0.88 },
-            certifications: { scale: 1.04, speed: 0.82 },
-            'github-projects': { scale: 0.98, speed: 0.94 },
-            posters: { scale: 1.08, speed: 1.12 },
-            videos: { scale: 1.05, speed: 1.08 },
-            contact: { scale: 0.97, speed: 0.74 }
-        };
-        const sectionMotion = choreography[section] || choreography.home;
-        const isVisualSection = ['posters', 'videos'].includes(section);
-        const target = isVisualSection ? accent : base;
-        if (reducedMotion) {
-            renderStill();
-            return;
-        }
-        if (document.hidden) {
-            outer.material.color.copy(target);
-            orb.scale.setScalar(sectionMotion.scale);
-            return;
-        }
-        gsap.killTweensOf(outer.material.color);
-        gsap.killTweensOf(orb.scale);
-        gsap.to(outer.material.color, {
-            r: target.r, g: target.g, b: target.b,
-            duration: 0.7
-        });
-        gsap.to(orb.scale, {
-            x: sectionMotion.scale,
-            y: sectionMotion.scale,
-            z: sectionMotion.scale,
-            duration: 0.7,
-            ease: 'power2.out'
-        });
-        gsap.to(rotationTween, {
-            timeScale: sectionMotion.speed,
-            duration: 0.7
-        });
-        gsap.fromTo(radarPing, {
-            scale: 0.24,
-            opacity: 0.34
-        }, {
-            scale: 1.55,
-            opacity: 0,
-            duration: 0.85,
-            ease: 'power2.out',
-            overwrite: true
-        });
+    window.addEventListener('portfolio:theme-change', updateThemeColors);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+        else if (reducedMotion) renderer.render(scene, camera);
+        else start();
     });
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     window.addEventListener('pagehide', () => {
-        stopRendering();
-        scrollTween?.kill();
-        rotationTween?.kill();
+        stop();
         renderer.dispose();
-        radarPing.remove();
         outer.geometry.dispose();
         inner.geometry.dispose();
         outer.material.dispose();
@@ -283,6 +162,12 @@ export function initScene() {
     }, { once: true });
 
     resize();
-    updateTheme(false);
-    startRendering();
+    updateThemeColors();
+    updateScrollPosition();
+    if (reducedMotion) {
+        orb.position.set(0.5, 0.2, 0);
+        renderer.render(scene, camera);
+    } else {
+        start();
+    }
 }

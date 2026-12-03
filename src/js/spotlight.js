@@ -1,16 +1,31 @@
 export function initSpotlightNav() {
-    const links = [...document.querySelectorAll('[data-spotlight-nav] .nav-links a')];
     if (!window.matchMedia('(pointer: fine)').matches) return;
 
-    links.forEach(link => {
-        link.addEventListener('pointermove', event => {
-            const bounds = link.getBoundingClientRect();
-            link.style.setProperty('--spotlight-x', `${event.clientX - bounds.left}px`);
-            link.style.setProperty('--spotlight-y', `${event.clientY - bounds.top}px`);
-        });
-        link.addEventListener('pointerleave', () => {
-            link.style.removeProperty('--spotlight-x');
-            link.style.removeProperty('--spotlight-y');
-        });
-    });
+    let frame = 0;
+    let activeCard = null;
+    let clientX = 0;
+    let clientY = 0;
+
+    const applyPosition = () => {
+        frame = 0;
+        if (!activeCard) return;
+        const rect = activeCard.getBoundingClientRect();
+        activeCard.style.setProperty('--spot-x', `${clientX - rect.left}px`);
+        activeCard.style.setProperty('--spot-y', `${clientY - rect.top}px`);
+    };
+
+    document.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse') return;
+        const target = event.target instanceof Element ? event.target.closest('.card') : null;
+        if (!target) {
+            activeCard = null;
+            return;
+        }
+        activeCard = target;
+        clientX = event.clientX;
+        clientY = event.clientY;
+        if (!frame) {
+            frame = window.requestAnimationFrame(applyPosition);
+        }
+    }, { passive: true });
 }
