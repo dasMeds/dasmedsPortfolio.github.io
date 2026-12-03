@@ -345,7 +345,7 @@ ul, ol {
     opacity: 0.07;
 }
 
-/* Darker & Wider Edge Vignette simulating curved vintage CRT television glass */
+/* Pure #000000 Solid Barrel-Curved CRT Vignette */
 .crt-vignette {
     position: fixed;
     inset: 0;
@@ -354,27 +354,29 @@ ul, ol {
     background:
         linear-gradient(
             to right,
-            rgba(0, 0, 0, 0.92) 0%,
-            rgba(0, 0, 0, 0.56) 7%,
-            rgba(0, 0, 0, 0.16) 17%,
-            transparent 29%,
-            transparent 71%,
-            rgba(0, 0, 0, 0.16) 83%,
-            rgba(0, 0, 0, 0.56) 93%,
-            rgba(0, 0, 0, 0.92) 100%
+            #000000 0%,
+            rgba(0, 0, 0, 0.88) 5%,
+            rgba(0, 0, 0, 0.36) 13%,
+            transparent 24%,
+            transparent 76%,
+            rgba(0, 0, 0, 0.36) 87%,
+            rgba(0, 0, 0, 0.88) 95%,
+            #000000 100%
         ),
         linear-gradient(
             to bottom,
-            rgba(0, 0, 0, 0.72) 0%,
-            transparent 16%,
-            transparent 84%,
-            rgba(0, 0, 0, 0.78) 100%
+            #000000 0%,
+            rgba(0, 0, 0, 0.85) 5.2%,
+            transparent 15%,
+            transparent 85%,
+            rgba(0, 0, 0, 0.85) 95.5%,
+            #000000 100%
         ),
         radial-gradient(
-            ellipse 72% 70% at 50% 50%,
-            transparent 48%,
-            rgba(0, 0, 0, 0.62) 80%,
-            rgba(0, 0, 0, 0.96) 100%
+            ellipse 70% 68% at 50% 52%,
+            transparent 46%,
+            rgba(0, 0, 0, 0.68) 78%,
+            #000000 98%
         );
 }
 
@@ -382,17 +384,26 @@ ul, ol {
     background:
         linear-gradient(
             to right,
-            rgba(10, 11, 14, 0.48) 0%,
-            rgba(10, 11, 14, 0.16) 10%,
-            transparent 25%,
-            transparent 75%,
-            rgba(10, 11, 14, 0.16) 90%,
-            rgba(10, 11, 14, 0.48) 100%
+            #000000 0%,
+            rgba(0, 0, 0, 0.42) 6%,
+            transparent 18%,
+            transparent 82%,
+            rgba(0, 0, 0, 0.42) 94%,
+            #000000 100%
+        ),
+        linear-gradient(
+            to bottom,
+            #000000 0%,
+            rgba(0, 0, 0, 0.78) 4.8%,
+            transparent 12%,
+            transparent 88%,
+            rgba(0, 0, 0, 0.52) 96%,
+            #000000 100%
         ),
         radial-gradient(
-            ellipse 74% 72% at 50% 50%,
+            ellipse 72% 70% at 50% 52%,
             transparent 54%,
-            rgba(10, 11, 14, 0.42) 100%
+            rgba(0, 0, 0, 0.48) 100%
         );
 }
 
@@ -407,12 +418,12 @@ ul, ol {
 }
 
 .crt-tube-casing {
-    fill: #07080b;
+    fill: #000000;
 }
 
 .crt-tube-lip {
-    stroke: rgba(255, 255, 255, 0.2);
-    stroke-width: 3;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 2;
 }
 
 :root[data-fx="off"] .crt-scanlines,
@@ -838,12 +849,12 @@ body.is-degaussing .tv-degauss-flash {
    5. Floating Channel Deck Navigation & Mobile Drawer
    -------------------------------------------------------------------------- */
 
-/* TV Bezel Integrated Navigation & Hardware Control Deck */
+/* TV Bezel Integrated Navigation — Flush Inside Solid #000000 Top Bezel */
 .site-nav.tv-bezel-nav {
     position: fixed;
-    top: max(0.45rem, env(safe-area-inset-top));
+    top: max(0.18rem, env(safe-area-inset-top));
     inset-inline: 0;
-    z-index: var(--z-nav);
+    z-index: calc(var(--z-hud) + 1);
     pointer-events: none;
 }
 
@@ -852,23 +863,19 @@ body.is-degaussing .tv-degauss-flash {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.55rem;
-    padding: 0.36rem 0.55rem 0.36rem 0.85rem;
-    background: linear-gradient(180deg, #1b1e27 0%, #101218 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-top-color: rgba(255, 255, 255, 0.22);
-    border-bottom-color: rgba(0, 0, 0, 0.65);
-    border-radius: 10px;
-    box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+    gap: 0.5rem;
+    padding: 0.22rem 0.2rem;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 :root[data-theme="light"] .nav-bar.tv-control-deck {
-    background: linear-gradient(180deg, #e7e9ee 0%, #d4d8e0 100%);
-    border-color: rgba(15, 23, 42, 0.18);
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #f5f6f8;
 }
 
 .nav-left.tv-tuner-cluster {

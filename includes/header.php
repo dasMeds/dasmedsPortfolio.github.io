@@ -56,21 +56,21 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
             <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
         </linearGradient>
     </defs>
-    <!-- Barrel-curved vintage CRT tube cutout (outer casing fills outside the curve) -->
+    <!-- Barrel-curved vintage CRT tube cutout (pure #000000 outer TV housing with top bezel for controls) -->
     <path
         class="crt-tube-casing"
         fill-rule="evenodd"
-        d="M0 0 H1000 V1000 H0 Z M80 26 C340 8 660 8 920 26 C968 30 982 48 986 96 C996 360 996 640 986 904 C982 952 968 970 920 974 C660 992 340 992 80 974 C32 970 18 952 14 904 C4 640 4 360 14 96 C18 48 32 30 80 26 Z"
+        d="M0 0 H1000 V1000 H0 Z M88 54 C350 38 650 38 912 54 C966 58 982 84 988 145 C997 380 997 640 988 875 C982 936 966 962 912 966 C650 984 350 984 88 966 C34 962 18 936 12 875 C3 640 3 380 12 145 C18 84 34 58 88 54 Z"
     />
     <path
         class="crt-tube-lip"
         fill="none"
-        d="M80 26 C340 8 660 8 920 26 C968 30 982 48 986 96 C996 360 996 640 986 904 C982 952 968 970 920 974 C660 992 340 992 80 974 C32 970 18 952 14 904 C4 640 4 360 14 96 C18 48 32 30 80 26 Z"
+        d="M88 54 C350 38 650 38 912 54 C966 58 982 84 988 145 C997 380 997 640 988 875 C982 936 966 962 912 966 C650 984 350 984 88 966 C34 962 18 936 12 875 C3 640 3 380 12 145 C18 84 34 58 88 54 Z"
     />
     <path
         class="crt-tube-sheen"
         fill="url(#crt-sheen)"
-        d="M80 28 C340 10 660 10 920 28 C620 85 280 210 18 420 C6 280 8 170 16 96 C20 50 34 32 80 28 Z"
+        d="M88 56 C350 40 650 40 912 56 C620 110 280 230 16 430 C5 300 7 195 14 145 C20 86 36 60 88 56 Z"
     />
 </svg>
 <div class="crt-boot" id="crt-boot" aria-hidden="true">

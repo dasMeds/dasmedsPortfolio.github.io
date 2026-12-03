@@ -608,10 +608,10 @@ return [
             ],
             [
                 'title' => 'Blah Blah',
-                'artist' => 'KAIA',
-                'album' => 'Blah Blah',
+                'artist' => 'Joji',
+                'album' => '',
                 'audioUrl' => '',
-                'externalUrl' => 'https://open.spotify.com/search/Blah%20Blah%20KAIA',
+                'externalUrl' => 'https://open.spotify.com/search/Blah%20Blah%20Joji',
             ],
             [
                 'title' => 'Drag Path',

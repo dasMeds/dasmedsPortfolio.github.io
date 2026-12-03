@@ -102,17 +102,54 @@ export function initVcrPlayer() {
         simElapsed = 0;
     };
 
-    const startPlayback = () => {
+    const previewCache = new Map();
+
+    const resolveTrackAudioUrl = async (index, track) => {
+        if (track.audioUrl) return track.audioUrl;
+        const cacheKey = `dasmeds-preview:${track.title}:${track.artist}`;
+        if (previewCache.has(cacheKey)) return previewCache.get(cacheKey);
+        try {
+            const cached = window.sessionStorage.getItem(cacheKey);
+            if (cached !== null) {
+                previewCache.set(cacheKey, cached);
+                return cached;
+            }
+        } catch {}
+
+        try {
+            const cleanTitle = (track.title || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*~.*$/, '');
+            const cleanArtist = (track.artist || '').replace(/\s*\([^)]*\)/g, '');
+            const term = encodeURIComponent(`${cleanTitle} ${cleanArtist}`.trim());
+            const res = await fetch(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=1`);
+            if (!res.ok) return '';
+            const json = await res.json();
+            const url = json?.results?.[0]?.previewUrl || '';
+            previewCache.set(cacheKey, url);
+            try {
+                window.sessionStorage.setItem(cacheKey, url);
+            } catch {}
+            return url;
+        } catch {
+            previewCache.set(cacheKey, '');
+            return '';
+        }
+    };
+
+    const startPlayback = async () => {
         stopAudioEngines();
         isPlaying = true;
         deck.classList.add('is-playing');
         deckToggle.classList.add('is-playing');
         if (playBtn) playBtn.textContent = '❚❚';
 
-        const track = tracks[currentIndex] || {};
+        const playIndex = currentIndex;
+        const track = tracks[playIndex] || {};
         const vol = Number(volumeInput?.value || 45) / 100;
+        const resolvedUrl = await resolveTrackAudioUrl(playIndex, track);
 
-        if (track.audioUrl) {
+        if (!isPlaying || currentIndex !== playIndex) return;
+
+        if (resolvedUrl) {
             if (!audioEl) {
                 audioEl = new Audio();
                 audioEl.addEventListener('ended', () => nextTrack());
@@ -123,10 +160,14 @@ export function initVcrPlayer() {
                     window.__crtAudioEnergy = isPlaying ? 0.65 + Math.sin(performance.now() * 0.008) * 0.25 : 0;
                 });
             }
-            audioEl.src = track.audioUrl;
+            audioEl.src = resolvedUrl;
             audioEl.volume = vol;
-            audioEl.play().catch(() => {});
-            return;
+            try {
+                await audioEl.play();
+                return;
+            } catch {
+                // Fall back to lo-fi synth if audio playback is blocked
+            }
         }
 
         startLoFiSynth(vol);
