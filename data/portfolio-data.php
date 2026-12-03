@@ -663,11 +663,11 @@ return [
                 'externalUrl' => 'https://open.spotify.com/search/Ace%20Combat%20Everflow%20Keiki%20Kobayashi',
             ],
             [
-                'title' => 'Journey of a Lifetime ~ Frieren Main Theme',
-                'artist' => 'Evan Call',
-                'album' => "Frieren: Beyond Journey's End OST",
+                'title' => 'Yuusha (勇者)',
+                'artist' => 'YOASOBI',
+                'album' => "Frieren: Beyond Journey's End OP1",
                 'audioUrl' => '',
-                'externalUrl' => 'https://open.spotify.com/search/Journey%20of%20a%20Lifetime%20Evan%20Call',
+                'externalUrl' => 'https://open.spotify.com/search/Yuusha%20YOASOBI',
             ],
             [
                 'title' => 'Dancing on the Edge',

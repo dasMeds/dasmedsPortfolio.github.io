@@ -49,28 +49,11 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
 <div class="crt-scanlines" aria-hidden="true"></div>
 <div class="crt-vignette" aria-hidden="true"></div>
 <svg class="crt-tube-mask" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-        <linearGradient id="crt-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
-            <stop offset="35%" stop-color="#ffffff" stop-opacity="0.02"/>
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-        </linearGradient>
-    </defs>
-    <!-- Barrel-curved vintage CRT tube cutout (pure #000000 outer TV housing with top bezel for controls) -->
+    <!-- Pure #000000 barrel-curved CRT television mask (no grey lip/sheen) -->
     <path
         class="crt-tube-casing"
         fill-rule="evenodd"
-        d="M0 0 H1000 V1000 H0 Z M88 54 C350 38 650 38 912 54 C966 58 982 84 988 145 C997 380 997 640 988 875 C982 936 966 962 912 966 C650 984 350 984 88 966 C34 962 18 936 12 875 C3 640 3 380 12 145 C18 84 34 58 88 54 Z"
-    />
-    <path
-        class="crt-tube-lip"
-        fill="none"
-        d="M88 54 C350 38 650 38 912 54 C966 58 982 84 988 145 C997 380 997 640 988 875 C982 936 966 962 912 966 C650 984 350 984 88 966 C34 962 18 936 12 875 C3 640 3 380 12 145 C18 84 34 58 88 54 Z"
-    />
-    <path
-        class="crt-tube-sheen"
-        fill="url(#crt-sheen)"
-        d="M88 56 C350 40 650 40 912 56 C620 110 280 230 16 430 C5 300 7 195 14 145 C20 86 36 60 88 56 Z"
+        d="M0 0 H1000 V1000 H0 Z M74 26 C340 8 660 8 926 26 C970 30 984 52 989 112 C998 370 998 630 989 888 C984 948 970 970 926 974 C660 992 340 992 74 974 C30 970 16 948 11 888 C2 630 2 370 11 112 C16 52 30 30 74 26 Z"
     />
 </svg>
 <div class="crt-boot" id="crt-boot" aria-hidden="true">
@@ -78,11 +61,27 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
     <span class="crt-boot-label"><?= e($site['hud']['bootLine'] ?? '') ?></span>
 </div>
 <div class="tv-degauss-flash" id="tv-degauss-flash" aria-hidden="true"></div>
+<div class="tv-remote-overlay" id="tv-remote-overlay" aria-hidden="true">
+    <div class="tv-remote-hand">
+        <div class="tv-remote-ir"></div>
+        <div class="tv-remote-body">
+            <div class="tv-remote-top">
+                <span class="tv-remote-pwr-btn"></span>
+                <span class="tv-remote-led"></span>
+            </div>
+            <div class="tv-remote-pad">
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </div>
+            <span class="tv-remote-brand">ZZZ // CRT</span>
+        </div>
+    </div>
+</div>
 <div class="tv-power-screen" id="tv-power-screen" aria-hidden="true">
     <div class="tv-power-beam"></div>
     <button type="button" class="tv-power-wake" id="tv-power-wake">
         <span class="tv-power-led"></span>
-        <span><?= e($site['hud']['pwrLabel'] ?? 'PWR') ?> // PRESS TO WAKE CRT</span>
+        <span><?= e($site['hud']['pwrLabel'] ?? 'PWR') ?> // PRESS REMOTE TO WAKE TV</span>
     </button>
 </div>
 <div class="tv-osd-banner" id="tv-osd-banner" aria-live="polite" aria-atomic="true">

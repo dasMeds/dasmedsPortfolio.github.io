@@ -152,12 +152,14 @@ export function initVcrPlayer() {
         if (resolvedUrl) {
             if (!audioEl) {
                 audioEl = new Audio();
+                audioEl.crossOrigin = 'anonymous';
                 audioEl.addEventListener('ended', () => nextTrack());
                 audioEl.addEventListener('timeupdate', () => {
                     if (progressEl && audioEl.duration) {
                         progressEl.style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
                     }
-                    window.__crtAudioEnergy = isPlaying ? 0.65 + Math.sin(performance.now() * 0.008) * 0.25 : 0;
+                    const t = performance.now() * 0.008;
+                    window.__crtAudioEnergy = isPlaying ? (0.55 + Math.sin(t) * 0.28 + Math.cos(t * 1.7) * 0.17) : 0;
                 });
             }
             audioEl.src = resolvedUrl;
@@ -249,6 +251,12 @@ export function initVcrPlayer() {
             const idx = Number(item.dataset.trackIndex || 0);
             selectTrack(idx, true);
         });
+    });
+
+    window.addEventListener('portfolio:tv-power', event => {
+        if (event.detail?.off && isPlaying) {
+            pausePlayback();
+        }
     });
 
     window.addEventListener('pagehide', stopAudioEngines, { once: true });

@@ -345,7 +345,7 @@ ul, ol {
     opacity: 0.07;
 }
 
-/* Pure #000000 Solid Barrel-Curved CRT Vignette */
+/* Pure #000000 Solid Barrel-Curved CRT Vignette (keeps center content 100% readable) */
 .crt-vignette {
     position: fixed;
     inset: 0;
@@ -355,28 +355,28 @@ ul, ol {
         linear-gradient(
             to right,
             #000000 0%,
-            rgba(0, 0, 0, 0.88) 5%,
-            rgba(0, 0, 0, 0.36) 13%,
-            transparent 24%,
-            transparent 76%,
-            rgba(0, 0, 0, 0.36) 87%,
-            rgba(0, 0, 0, 0.88) 95%,
+            rgba(0, 0, 0, 0.72) 4%,
+            rgba(0, 0, 0, 0.16) 9%,
+            transparent 14%,
+            transparent 86%,
+            rgba(0, 0, 0, 0.16) 91%,
+            rgba(0, 0, 0, 0.72) 96%,
             #000000 100%
         ),
         linear-gradient(
             to bottom,
             #000000 0%,
-            rgba(0, 0, 0, 0.85) 5.2%,
-            transparent 15%,
-            transparent 85%,
-            rgba(0, 0, 0, 0.85) 95.5%,
+            rgba(0, 0, 0, 0.65) 3.5%,
+            transparent 10%,
+            transparent 90%,
+            rgba(0, 0, 0, 0.75) 96.5%,
             #000000 100%
         ),
         radial-gradient(
-            ellipse 70% 68% at 50% 52%,
-            transparent 46%,
-            rgba(0, 0, 0, 0.68) 78%,
-            #000000 98%
+            ellipse 80% 78% at 50% 50%,
+            transparent 62%,
+            rgba(0, 0, 0, 0.52) 86%,
+            #000000 100%
         );
 }
 
@@ -385,29 +385,24 @@ ul, ol {
         linear-gradient(
             to right,
             #000000 0%,
-            rgba(0, 0, 0, 0.42) 6%,
-            transparent 18%,
-            transparent 82%,
-            rgba(0, 0, 0, 0.42) 94%,
+            rgba(0, 0, 0, 0.22) 5%,
+            transparent 11%,
+            transparent 89%,
+            rgba(0, 0, 0, 0.22) 95%,
             #000000 100%
         ),
         linear-gradient(
             to bottom,
             #000000 0%,
-            rgba(0, 0, 0, 0.78) 4.8%,
-            transparent 12%,
-            transparent 88%,
-            rgba(0, 0, 0, 0.52) 96%,
+            rgba(0, 0, 0, 0.2) 3.5%,
+            transparent 9%,
+            transparent 91%,
+            rgba(0, 0, 0, 0.28) 96.5%,
             #000000 100%
-        ),
-        radial-gradient(
-            ellipse 72% 70% at 50% 52%,
-            transparent 54%,
-            rgba(0, 0, 0, 0.48) 100%
         );
 }
 
-/* Barrel-curved Vintage CRT Tube SVG Overlay */
+/* Barrel-curved Vintage CRT Tube SVG Overlay (pure #000000, zero grey border) */
 .crt-tube-mask {
     position: fixed;
     inset: 0;
@@ -419,11 +414,6 @@ ul, ol {
 
 .crt-tube-casing {
     fill: #000000;
-}
-
-.crt-tube-lip {
-    stroke: rgba(255, 255, 255, 0.14);
-    stroke-width: 2;
 }
 
 :root[data-fx="off"] .crt-scanlines,
@@ -451,9 +441,9 @@ ul, ol {
 /* Broadcast On-Screen Display (OSD), Degauss & CRT Power */
 .tv-osd-banner {
     position: fixed;
-    top: calc(var(--nav-height) + 0.85rem);
-    right: max(1.75rem, env(safe-area-inset-right));
-    z-index: var(--z-hud);
+    top: calc(var(--nav-height) + 2.5rem);
+    right: max(2.2rem, calc(env(safe-area-inset-right) + 1.5rem));
+    z-index: calc(var(--z-hud) + 1);
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
@@ -568,6 +558,119 @@ body.is-degaussing .tv-degauss-flash {
     box-shadow: 0 0 10px var(--zzz-orange);
 }
 
+/* Custom Handheld ZZZ TV Remote Power-Off / Power-On Animation */
+.tv-remote-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-boot) + 4);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.tv-remote-hand {
+    position: absolute;
+    right: clamp(1.5rem, 6vw, 5rem);
+    bottom: -240px;
+    width: 112px;
+    opacity: 0;
+    transform: rotate(-10deg) translateY(0);
+}
+
+.tv-remote-overlay.is-triggering .tv-remote-hand {
+    animation: tvRemoteSweep 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tvRemoteSweep {
+    0% { bottom: -240px; opacity: 0; transform: rotate(-14deg) scale(0.92); }
+    28% { bottom: 26px; opacity: 1; transform: rotate(-6deg) scale(1); }
+    48% { bottom: 32px; opacity: 1; transform: rotate(-4deg) scale(0.97); }
+    72% { bottom: 24px; opacity: 1; transform: rotate(-7deg) scale(1); }
+    100% { bottom: -240px; opacity: 0; transform: rotate(-12deg) scale(0.94); }
+}
+
+.tv-remote-ir {
+    width: 16px;
+    height: 16px;
+    margin: 0 auto -6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, var(--zzz-orange) 45%, transparent 75%);
+    opacity: 0;
+}
+
+.tv-remote-overlay.is-triggering .tv-remote-ir {
+    animation: tvRemoteIrPulse 920ms ease-out forwards;
+}
+
+.tv-remote-overlay.is-waking .tv-remote-ir {
+    background: radial-gradient(circle, #ffffff 0%, var(--accent) 45%, transparent 75%);
+}
+
+@keyframes tvRemoteIrPulse {
+    0%, 34% { opacity: 0; transform: scale(0.5); }
+    45% { opacity: 1; transform: scale(2.8); box-shadow: 0 0 28px var(--zzz-orange); }
+    62% { opacity: 0.25; transform: scale(1.2); }
+    100% { opacity: 0; transform: scale(0.5); }
+}
+
+.tv-remote-body {
+    padding: 0.75rem 0.65rem 0.9rem;
+    border-radius: 14px 14px 18px 18px;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(180deg, #252936 0%, #11131a 100%);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.tv-remote-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tv-remote-pwr-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--zzz-orange);
+    box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 0 8px rgba(255, 94, 26, 0.55);
+}
+
+.tv-remote-overlay.is-waking .tv-remote-pwr-btn {
+    background: var(--accent);
+    box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 0 8px rgba(210, 255, 0, 0.6);
+}
+
+.tv-remote-led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--zzz-cyan);
+    box-shadow: 0 0 6px var(--zzz-cyan);
+}
+
+.tv-remote-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+}
+
+.tv-remote-pad span {
+    height: 10px;
+    border-radius: 3px;
+    background: #303546;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+}
+
+.tv-remote-brand {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    color: #9ca3af;
+}
+
 /* Non-blocking CRT Power-On Boot */
 .crt-boot {
     display: none;
@@ -615,7 +718,7 @@ body.is-degaussing .tv-degauss-flash {
 }
 
 .container {
-    width: min(var(--container-max), calc(100% - var(--gutter) * 2));
+    width: min(1140px, calc(100% - clamp(3.2rem, 10vw, 10rem)));
     margin-inline: auto;
 }
 
@@ -849,10 +952,10 @@ body.is-degaussing .tv-degauss-flash {
    5. Floating Channel Deck Navigation & Mobile Drawer
    -------------------------------------------------------------------------- */
 
-/* TV Bezel Integrated Navigation — Flush Inside Solid #000000 Top Bezel */
+/* TV Navigation Positioned INSIDE the Television Screen */
 .site-nav.tv-bezel-nav {
     position: fixed;
-    top: max(0.18rem, env(safe-area-inset-top));
+    top: max(1.45rem, calc(env(safe-area-inset-top) + 1.1rem));
     inset-inline: 0;
     z-index: calc(var(--z-hud) + 1);
     pointer-events: none;
@@ -864,18 +967,18 @@ body.is-degaussing .tv-degauss-flash {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.22rem 0.2rem;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
+    padding: 0.34rem 0.65rem;
+    background: rgba(10, 12, 17, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
 }
 
 :root[data-theme="light"] .nav-bar.tv-control-deck {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    color: #f5f6f8;
+    background: rgba(248, 250, 252, 0.86);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    color: #0f172a;
 }
 
 .nav-left.tv-tuner-cluster {

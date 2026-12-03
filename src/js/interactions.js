@@ -69,14 +69,38 @@ function initTvHardware() {
         window.setTimeout(() => document.body.classList.remove('is-degaussing'), 640);
     };
 
+    const triggerRemoteAnimation = isWaking => {
+        const remote = document.querySelector('#tv-remote-overlay');
+        if (!remote) return;
+        remote.classList.remove('is-triggering', 'is-waking');
+        void remote.offsetWidth;
+        if (isWaking) remote.classList.add('is-waking');
+        remote.classList.add('is-triggering');
+        window.setTimeout(() => {
+            remote.classList.remove('is-triggering', 'is-waking');
+        }, 950);
+    };
+
     const togglePower = forceOff => {
         if (!powerScreen || !powerBtn) return;
         const nextOff = typeof forceOff === 'boolean' ? forceOff : !powerScreen.classList.contains('is-off');
-        powerScreen.classList.toggle('is-off', nextOff);
-        powerScreen.setAttribute('aria-hidden', String(!nextOff));
-        powerBtn.setAttribute('aria-pressed', String(!nextOff));
-        if (!nextOff) {
-            triggerStaticBurst(240);
+        triggerRemoteAnimation(!nextOff);
+        window.dispatchEvent(new CustomEvent('portfolio:tv-power', { detail: { off: nextOff } }));
+
+        const applyScreenState = () => {
+            powerScreen.classList.toggle('is-off', nextOff);
+            powerScreen.setAttribute('aria-hidden', String(!nextOff));
+            powerBtn.setAttribute('aria-pressed', String(!nextOff));
+            if (!nextOff) {
+                triggerStaticBurst(260);
+            }
+        };
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) {
+            applyScreenState();
+        } else {
+            window.setTimeout(applyScreenState, 320);
         }
     };
 
