@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { triggerStaticBurst } from './motion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -67,6 +68,7 @@ export function initScroll() {
 
             const label = channelsMap[id];
             if (label) {
+                triggerStaticBurst(150);
                 if (hudChannel) {
                     hudChannel.textContent = label;
                     hudChannel.classList.add('is-snapping');

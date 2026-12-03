@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { copyText } from './repositories.js';
+import { triggerStaticBurst } from './motion.js';
 
 function initFxToggle() {
     const toggle = document.querySelector('.fx-toggle');
@@ -386,6 +387,12 @@ function initClocks() {
 }
 
 export function initInteractions() {
+    document.addEventListener('click', event => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target?.closest('.pill, .nav-link')) {
+            triggerStaticBurst(130);
+        }
+    });
     initFxToggle();
     initCameraReticle();
     initLightbox();

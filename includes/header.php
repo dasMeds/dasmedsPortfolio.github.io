@@ -44,9 +44,35 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
 <body>
 <a class="skip-link" href="#main-content"><?= e($site['skipToContent'] ?? '') ?></a>
 <div class="retro-film-leak" aria-hidden="true"></div>
-<div class="retro-film-grain" aria-hidden="true"></div>
+<canvas class="crt-static-canvas" id="crt-static-canvas" aria-hidden="true"></canvas>
+<div class="crt-retrace-bar" aria-hidden="true"></div>
 <div class="crt-scanlines" aria-hidden="true"></div>
-<div class="crt-glass-bezel" aria-hidden="true"></div>
+<div class="crt-vignette" aria-hidden="true"></div>
+<svg class="crt-tube-mask" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+        <linearGradient id="crt-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
+            <stop offset="35%" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+    <!-- Barrel-curved vintage CRT tube cutout (outer casing fills outside the curve) -->
+    <path
+        class="crt-tube-casing"
+        fill-rule="evenodd"
+        d="M0 0 H1000 V1000 H0 Z M80 26 C340 8 660 8 920 26 C968 30 982 48 986 96 C996 360 996 640 986 904 C982 952 968 970 920 974 C660 992 340 992 80 974 C32 970 18 952 14 904 C4 640 4 360 14 96 C18 48 32 30 80 26 Z"
+    />
+    <path
+        class="crt-tube-lip"
+        fill="none"
+        d="M80 26 C340 8 660 8 920 26 C968 30 982 48 986 96 C996 360 996 640 986 904 C982 952 968 970 920 974 C660 992 340 992 80 974 C32 970 18 952 14 904 C4 640 4 360 14 96 C18 48 32 30 80 26 Z"
+    />
+    <path
+        class="crt-tube-sheen"
+        fill="url(#crt-sheen)"
+        d="M80 28 C340 10 660 10 920 28 C620 85 280 210 18 420 C6 280 8 170 16 96 C20 50 34 32 80 28 Z"
+    />
+</svg>
 <div class="crt-boot" id="crt-boot" aria-hidden="true">
     <div class="crt-boot-beam"></div>
     <span class="crt-boot-label"><?= e($site['hud']['bootLine'] ?? '') ?></span>

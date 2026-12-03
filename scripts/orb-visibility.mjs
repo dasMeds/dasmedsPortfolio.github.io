@@ -41,7 +41,7 @@ try {
 
     const measureCanvasDiff = async page => {
         const canvas = page.locator('.story-canvas');
-        await page.addStyleTag({ content: '.retro-film-grain, .vf-rec-dot { animation-play-state: paused !important; }' });
+        await page.evaluate(() => document.dispatchEvent(new CustomEvent('portfolio:scroll-lock', { detail: { locked: true } })));
         const visibleScreenshot = PNG.sync.read(await page.screenshot());
         await canvas.evaluate(element => { element.style.display = 'none'; });
         const hiddenScreenshot = PNG.sync.read(await page.screenshot());
@@ -67,11 +67,13 @@ try {
                 deviceScaleFactor: 1
             });
             await context.addInitScript(savedTheme => {
+                sessionStorage.setItem('dasmeds-crt-booted', 'true');
                 localStorage.setItem('dasmeds-theme', savedTheme);
             }, theme);
             const page = await context.newPage();
             await page.goto(origin, { waitUntil: 'domcontentloaded' });
             await page.waitForSelector('.story-canvas');
+            await page.addStyleTag({ content: '.crt-static-canvas, .crt-retrace-bar, .vf-rec-dot, .retro-film-leak { animation: none !important; transition: none !important; opacity: 0 !important; }' });
             await page.waitForTimeout(700);
 
             // 1. Hero must show the orb clearly
@@ -86,10 +88,23 @@ try {
             }
             results.push({ theme, width, section: 'home', ...heroDiff });
 
-            // 2. Non-hero sections must have zero orb bleed (wait past 620ms reveal transition)
+            // 2. Non-hero sections must have zero orb bleed (lock Lenis so instant jump doesn't drift)
+            await page.evaluate(() => document.dispatchEvent(new CustomEvent('portfolio:scroll-lock', { detail: { locked: true } })));
             for (const id of ['about', 'contact']) {
-                await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-                await page.waitForTimeout(950);
+                await page.evaluate(sectionId => {
+                    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+                    window.dispatchEvent(new Event('scroll'));
+                }, id);
+                await page.locator('video').evaluateAll(videos => videos.forEach(video => video.pause()));
+                await page.waitForTimeout(250);
+                await page.waitForFunction(sectionId => {
+                    const els = [...document.querySelectorAll(`#${sectionId} [data-reveal]`)];
+                    return els.every(el => {
+                        const style = getComputedStyle(el);
+                        return Number.parseFloat(style.opacity) > 0.99 && style.transform === 'none';
+                    });
+                }, id);
+                await page.waitForTimeout(800);
                 const diff = await measureCanvasDiff(page);
                 console.log(`${theme} ${width}px #${id} bleed check: ${(diff.ratio * 100).toFixed(4)}% changed`);
                 if (diff.ratio > 0.0001) {

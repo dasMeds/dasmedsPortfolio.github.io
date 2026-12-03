@@ -1,3 +1,5 @@
+import { triggerStaticBurst } from './motion.js';
+
 export function initVideoTimeline() {
     const videoSuite = document.querySelector('.video-suite');
     const player = document.querySelector('#timeline-player');
@@ -96,6 +98,7 @@ export function initVideoTimeline() {
 
         player.poster = poster;
         if (videoStage) {
+            triggerStaticBurst(170);
             videoStage.classList.remove('is-switching');
             void videoStage.offsetWidth;
             videoStage.classList.add('is-switching');

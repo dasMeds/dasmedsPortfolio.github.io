@@ -34,34 +34,36 @@
 :root {
     color-scheme: dark;
 
-    --bg: #0A0A0C;
-    --surface: #121216;
-    --surface-elevated: #18181F;
-    --surface-input: #17171E;
-    --surface-glass: rgba(10, 10, 12, 0.84);
-    --border: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.2);
-    --text: #F4F4F6;
-    --text-muted: #9A9AA4;
-    --text-subtle: #6E6E7A;
-    --accent: var(--site-accent-dark, #C6F94E);
-    --accent-ink: #0A0A0C;
-    --accent-soft: rgba(198, 249, 78, 0.14);
-    --success: #4ADE80;
-    --danger: #F87171;
+    --bg: #0C0D10;
+    --surface: #16181F;
+    --surface-elevated: #1E212B;
+    --surface-input: #1A1D26;
+    --surface-glass: rgba(12, 13, 16, 0.86);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.24);
+    --text: #F5F6F8;
+    --text-muted: #9CA3AF;
+    --text-subtle: #6E7685;
+    --accent: var(--site-accent-dark, #D2FF00);
+    --accent-ink: #0C0D10;
+    --accent-soft: rgba(210, 255, 0, 0.16);
+    --zzz-orange: #FF5E1A;
+    --zzz-cyan: #00E5FF;
+    --success: #00E5FF;
+    --danger: #FF5E1A;
 
     /* Ambient Hero Orb */
-    --orb-primary: #F4F4F6;
-    --orb-secondary: #C6F94E;
+    --orb-primary: #F5F6F8;
+    --orb-secondary: #D2FF00;
     --orb-primary-opacity: 0.25;
     --orb-secondary-opacity: 0.18;
 
     /* 12-Week GitHub Scale */
     --gh-0: rgba(255, 255, 255, 0.06);
-    --gh-1: rgba(198, 249, 78, 0.24);
-    --gh-2: rgba(198, 249, 78, 0.46);
-    --gh-3: rgba(198, 249, 78, 0.72);
-    --gh-4: #C6F94E;
+    --gh-1: rgba(210, 255, 0, 0.25);
+    --gh-2: rgba(210, 255, 0, 0.48);
+    --gh-3: rgba(210, 255, 0, 0.74);
+    --gh-4: #D2FF00;
 
     /* Typography */
     --font-display: "Anton", Impact, sans-serif;
@@ -78,7 +80,7 @@
 
     /* Full-Screen Dynamic Framing */
     --container-max: 1520px;
-    --gutter: clamp(0.85rem, 2.6vw, 2.5rem);
+    --gutter: clamp(1.25rem, 3.2vw, 3.25rem);
     --section-gap: clamp(2.85rem, 4.8vw, 4rem);
     --nav-offset: 4.5rem;
 
@@ -117,21 +119,23 @@
 :root[data-theme="light"] {
     color-scheme: light;
 
-    --bg: #FAFAFA;
+    --bg: #F4F4F6;
     --surface: #FFFFFF;
-    --surface-elevated: #F2F2F5;
-    --surface-input: #F6F6F9;
-    --surface-glass: rgba(250, 250, 250, 0.88);
-    --border: rgba(0, 0, 0, 0.09);
-    --border-strong: rgba(0, 0, 0, 0.22);
-    --text: #111114;
-    --text-muted: #52525E;
-    --text-subtle: #767684;
-    --accent: var(--site-accent-light, #366100);
+    --surface-elevated: #ECEEF2;
+    --surface-input: #F6F7FA;
+    --surface-glass: rgba(244, 244, 246, 0.88);
+    --border: rgba(17, 18, 22, 0.1);
+    --border-strong: rgba(17, 18, 22, 0.22);
+    --text: #111216;
+    --text-muted: #4E5360;
+    --text-subtle: #747A88;
+    --accent: var(--site-accent-light, #3A6600);
     --accent-ink: #FFFFFF;
-    --accent-soft: rgba(54, 97, 0, 0.1);
-    --success: #15803D;
-    --danger: #B91C1C;
+    --accent-soft: rgba(58, 102, 0, 0.1);
+    --zzz-orange: #D94608;
+    --zzz-cyan: #007A99;
+    --success: #007A99;
+    --danger: #D94608;
 
     --orb-primary: #111114;
     --orb-secondary: #52525E;
@@ -283,22 +287,42 @@ ul, ol {
     opacity: 0.16;
 }
 
-.retro-film-grain {
+.crt-static-canvas {
     position: fixed;
-    inset: -20%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: var(--z-scanlines);
     pointer-events: none;
-    opacity: 0.045;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
-    animation: filmDrift 7s steps(6) infinite;
+    image-rendering: pixelated;
+    opacity: 0.04;
+    transition: opacity 120ms ease;
 }
 
-@keyframes filmDrift {
-    0% { transform: translate3d(0, 0, 0); }
-    25% { transform: translate3d(-2%, 1.5%, 0); }
-    50% { transform: translate3d(1.5%, -2%, 0); }
-    75% { transform: translate3d(-1%, -1.5%, 0); }
-    100% { transform: translate3d(0, 0, 0); }
+.crt-static-canvas.is-burst {
+    opacity: 0.42;
+}
+
+.crt-retrace-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: -12%;
+    height: 10%;
+    z-index: var(--z-scanlines);
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(210, 255, 0, 0.035) 50%,
+        transparent
+    );
+    animation: crtRetrace 9s linear infinite;
+}
+
+@keyframes crtRetrace {
+    from { transform: translateY(0); }
+    to { transform: translateY(125vh); }
 }
 
 .crt-scanlines {
@@ -310,10 +334,10 @@ ul, ol {
         to bottom,
         transparent 0px,
         transparent 2px,
-        rgba(0, 0, 0, 0.16) 3px,
-        rgba(0, 0, 0, 0.16) 4px
+        rgba(0, 0, 0, 0.18) 3px,
+        rgba(0, 0, 0, 0.18) 4px
     );
-    opacity: 0.2;
+    opacity: 0.22;
     transition: opacity var(--duration-base) ease;
 }
 
@@ -321,32 +345,71 @@ ul, ol {
     opacity: 0.07;
 }
 
-.crt-glass-bezel {
+/* Heavy Dark Side & Edge Vignette simulating curved vintage CRT glass */
+.crt-vignette {
     position: fixed;
-    inset: max(0.25rem, env(safe-area-inset-top))
-           max(0.25rem, env(safe-area-inset-right))
-           max(0.25rem, env(safe-area-inset-bottom))
-           max(0.25rem, env(safe-area-inset-left));
-    z-index: var(--z-hud);
+    inset: 0;
+    z-index: var(--z-scanlines);
     pointer-events: none;
-    border-radius: clamp(16px, 2.5vw, 30px);
-    border: 2px solid var(--border-strong);
-    box-shadow:
-        inset 0 0 64px rgba(0, 0, 0, 0.68),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 0 0 12px var(--bg);
+    background:
+        linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0.78) 0%,
+            rgba(0, 0, 0, 0.26) 9%,
+            transparent 22%,
+            transparent 78%,
+            rgba(0, 0, 0, 0.26) 91%,
+            rgba(0, 0, 0, 0.78) 100%
+        ),
+        radial-gradient(
+            ellipse 76% 74% at 50% 50%,
+            transparent 58%,
+            rgba(0, 0, 0, 0.56) 86%,
+            rgba(0, 0, 0, 0.9) 100%
+        );
 }
 
-:root[data-theme="light"] .crt-glass-bezel {
-    box-shadow:
-        inset 0 0 42px rgba(0, 0, 0, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8),
-        0 0 0 12px var(--bg);
+:root[data-theme="light"] .crt-vignette {
+    background:
+        linear-gradient(
+            to right,
+            rgba(12, 13, 16, 0.34) 0%,
+            rgba(12, 13, 16, 0.08) 10%,
+            transparent 22%,
+            transparent 78%,
+            rgba(12, 13, 16, 0.08) 90%,
+            rgba(12, 13, 16, 0.34) 100%
+        ),
+        radial-gradient(
+            ellipse 78% 76% at 50% 50%,
+            transparent 62%,
+            rgba(12, 13, 16, 0.28) 100%
+        );
+}
+
+/* Barrel-curved Vintage CRT Tube SVG Overlay */
+.crt-tube-mask {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-hud);
+    pointer-events: none;
+}
+
+.crt-tube-casing {
+    fill: #050507;
+}
+
+.crt-tube-lip {
+    stroke: rgba(255, 255, 255, 0.16);
+    stroke-width: 2.5;
 }
 
 :root[data-fx="off"] .crt-scanlines,
-:root[data-fx="off"] .retro-film-leak,
-:root[data-fx="off"] .retro-film-grain {
+:root[data-fx="off"] .crt-static-canvas,
+:root[data-fx="off"] .crt-retrace-bar,
+:root[data-fx="off"] .retro-film-leak {
     opacity: 0;
 }
 
@@ -367,10 +430,10 @@ ul, ol {
 
 .viewfinder-frame {
     position: fixed;
-    inset: max(0.55rem, env(safe-area-inset-top))
-           max(0.55rem, env(safe-area-inset-right))
-           max(0.55rem, env(safe-area-inset-bottom))
-           max(0.55rem, env(safe-area-inset-left));
+    inset: max(1.15rem, env(safe-area-inset-top))
+           max(1.25rem, env(safe-area-inset-right))
+           max(1.15rem, env(safe-area-inset-bottom))
+           max(1.25rem, env(safe-area-inset-left));
     z-index: var(--z-hud);
     pointer-events: none;
 }
@@ -421,7 +484,7 @@ ul, ol {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #EF4444;
+    background: var(--zzz-orange);
     animation: recPulse 1.4s ease-in-out infinite;
 }
 
@@ -821,7 +884,8 @@ ul, ol {
 }
 
 .nav-channel-pill.is-snapping {
-    transform: skewX(-8deg) scale(1.06);
+    transform: skewX(-10deg) scale(1.06);
+    text-shadow: -2px 0 var(--zzz-orange), 2px 0 var(--zzz-cyan);
 }
 
 .nav-links {
@@ -2822,8 +2886,9 @@ ul, ol {
     }
 
     .crt-scanlines,
+    .crt-static-canvas,
+    .crt-retrace-bar,
     .retro-film-leak,
-    .retro-film-grain,
     .camera-reticle,
     .crt-boot {
         display: none !important;

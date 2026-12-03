@@ -21,8 +21,8 @@ return [
             'dasmedsPortfolio.github.io',
         ],
         'accent' => [
-            'dark' => '#C6F94E',
-            'light' => '#366100',
+            'dark' => '#D2FF00',
+            'light' => '#3A6600',
         ],
         'skipToContent' => 'Skip to main content',
         'copyright' => 'Pat Kristian Manalastas',
