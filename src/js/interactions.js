@@ -50,6 +50,10 @@ function initCameraReticle() {
         if (coords) {
             coords.textContent = `${String(Math.round(event.clientX)).padStart(4, '0')}:${String(Math.round(event.clientY)).padStart(4, '0')}`;
         }
+        const leakX = ((event.clientX / window.innerWidth - 0.5) * 4).toFixed(2);
+        const leakY = ((event.clientY / window.innerHeight - 0.5) * 6).toFixed(2);
+        document.documentElement.style.setProperty('--leak-x', `${leakX}%`);
+        document.documentElement.style.setProperty('--leak-y', `${leakY}%`);
     }, { passive: true });
 }
 

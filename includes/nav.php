@@ -16,7 +16,7 @@ $defaultChannel = $hud['channels']['home'] ?? '';
     <span class="vf-bracket vf-br"></span>
     <div class="vf-bottom-bar">
         <span class="vf-rec"><i class="vf-rec-dot"></i><?= e($hud['recLabel'] ?? '') ?></span>
-        <span class="vf-channel" id="hud-channel-bottom"><?= e($defaultChannel) ?></span>
+        <span class="vf-channel dot-matrix-led" id="hud-channel-bottom"><?= e($defaultChannel) ?></span>
         <span class="vf-fps"><?= e($hud['fpsLabel'] ?? '') ?></span>
     </div>
 </div>

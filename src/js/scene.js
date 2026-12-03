@@ -48,8 +48,37 @@ export function initScene() {
             opacity: 0.16
         })
     );
+    const reticleRing = new THREE.Mesh(
+        new THREE.RingGeometry(2.45, 2.49, 48),
+        new THREE.MeshBasicMaterial({
+            color: 0xc6f94e,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.22
+        })
+    );
+    reticleRing.rotation.x = Math.PI * 0.35;
     inner.rotation.set(0.35, 0.6, 0.2);
-    sculpture.add(outer, inner);
+
+    const dustCount = 72;
+    const dustPositions = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i += 1) {
+        dustPositions[i * 3] = (Math.random() - 0.5) * 11;
+        dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 7;
+        dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 4;
+    }
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustMaterial = new THREE.PointsMaterial({
+        color: 0xc6f94e,
+        size: 0.045,
+        transparent: true,
+        opacity: 0.35
+    });
+    const dustPoints = new THREE.Points(dustGeometry, dustMaterial);
+    scene.add(dustPoints);
+
+    sculpture.add(outer, inner, reticleRing);
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const targetPointer = new THREE.Vector2();
@@ -80,6 +109,8 @@ export function initScene() {
         outer.material.opacity = primaryOpacity;
         inner.material.color.set(secondary);
         inner.material.opacity = secondaryOpacity;
+        reticleRing.material.color.set(secondary);
+        dustMaterial.color.set(secondary);
         if (reducedMotion || !running) renderer.render(scene, camera);
     };
 
@@ -115,6 +146,8 @@ export function initScene() {
         sculpture.rotation.y += dt * 0.13;
         sculpture.rotation.z += dt * 0.07;
         sculpture.rotation.x += (currentPointer.y * 0.12 - sculpture.rotation.x) * 0.03;
+        reticleRing.rotation.z -= dt * 0.18;
+        dustPoints.rotation.y += dt * 0.025;
 
         const base = positionOrbBase();
         orb.position.x += (base.x + currentPointer.x * 0.18 - orb.position.x) * 0.05;
@@ -171,8 +204,12 @@ export function initScene() {
         renderer.dispose();
         outer.geometry.dispose();
         inner.geometry.dispose();
+        reticleRing.geometry.dispose();
+        dustGeometry.dispose();
         outer.material.dispose();
         inner.material.dispose();
+        reticleRing.material.dispose();
+        dustMaterial.dispose();
     }, { once: true });
 
     resize();

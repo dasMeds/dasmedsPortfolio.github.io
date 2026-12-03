@@ -26,7 +26,7 @@ $stats = $hero['stats'] ?? [];
             <div class="hero-clock">
                 <span><?= e($site['locationShort'] ?? '') ?></span>
                 <span aria-hidden="true">·</span>
-                <span><?= e($site['timezoneLabel'] ?? '') ?> <time id="manila-clock" datetime="">--:--</time></span>
+                <span class="dot-matrix-led"><?= e($site['timezoneLabel'] ?? '') ?> <time id="manila-clock" datetime="">--:--</time></span>
             </div>
         </div>
 

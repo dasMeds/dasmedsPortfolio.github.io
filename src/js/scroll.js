@@ -43,10 +43,23 @@ export function initScroll() {
 
     if (sections.length && 'IntersectionObserver' in window) {
         let activeId = 'home';
+        const channelFilters = {
+            home: { hue: '0deg', opacity: '0.44' },
+            'github-projects': { hue: '18deg', opacity: '0.38' },
+            about: { hue: '-14deg', opacity: '0.42' },
+            experience: { hue: '34deg', opacity: '0.36' },
+            posters: { hue: '-28deg', opacity: '0.48' },
+            certifications: { hue: '12deg', opacity: '0.35' },
+            contact: { hue: '-8deg', opacity: '0.45' }
+        };
 
         const setActiveChannel = id => {
             if (id === activeId) return;
             activeId = id;
+
+            const filterState = channelFilters[id] || channelFilters.home;
+            document.documentElement.style.setProperty('--leak-hue', filterState.hue);
+            document.documentElement.style.setProperty('--leak-opacity', filterState.opacity);
 
             navLinks.forEach(link => {
                 link.classList.toggle('is-active', link.dataset.navSection === id);

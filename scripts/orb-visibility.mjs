@@ -41,6 +41,7 @@ try {
 
     const measureCanvasDiff = async page => {
         const canvas = page.locator('.story-canvas');
+        await page.addStyleTag({ content: '.retro-film-grain, .vf-rec-dot { animation-play-state: paused !important; }' });
         const visibleScreenshot = PNG.sync.read(await page.screenshot());
         await canvas.evaluate(element => { element.style.display = 'none'; });
         const hiddenScreenshot = PNG.sync.read(await page.screenshot());

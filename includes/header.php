@@ -43,7 +43,10 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
 </head>
 <body>
 <a class="skip-link" href="#main-content"><?= e($site['skipToContent'] ?? '') ?></a>
+<div class="retro-film-leak" aria-hidden="true"></div>
+<div class="retro-film-grain" aria-hidden="true"></div>
 <div class="crt-scanlines" aria-hidden="true"></div>
+<div class="crt-glass-bezel" aria-hidden="true"></div>
 <div class="crt-boot" id="crt-boot" aria-hidden="true">
     <div class="crt-boot-beam"></div>
     <span class="crt-boot-label"><?= e($site['hud']['bootLine'] ?? '') ?></span>

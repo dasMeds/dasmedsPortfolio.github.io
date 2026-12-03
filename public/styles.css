@@ -77,10 +77,16 @@
     --text-xs: 0.75rem;
 
     /* Full-Screen Dynamic Framing */
-    --container-max: 1480px;
+    --container-max: 1520px;
     --gutter: clamp(0.85rem, 2.6vw, 2.5rem);
     --section-gap: clamp(2.85rem, 4.8vw, 4rem);
     --nav-offset: 4.5rem;
+
+    /* Dynamic Retro Camera Filter Tokens */
+    --leak-x: 0%;
+    --leak-y: 0%;
+    --leak-hue: 0deg;
+    --leak-opacity: 0.42;
 
     /* Radii */
     --radius-sm: 5px;
@@ -239,8 +245,61 @@ ul, ol {
 }
 
 /* --------------------------------------------------------------------------
-   3. Persistent CRT Scanlines, Viewfinder Frame & Desktop Reticle
+   3. CRT Glass Screen Bezel, Dynamic Retro Film Filter & Viewfinder Frame
    -------------------------------------------------------------------------- */
+
+.retro-film-leak {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-scanlines) - 1);
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: var(--leak-opacity);
+    filter: hue-rotate(var(--leak-hue));
+    background:
+        radial-gradient(
+            ellipse 24% 68% at calc(2% + var(--leak-x)) calc(46% + var(--leak-y)),
+            rgba(255, 118, 42, 0.48) 0%,
+            rgba(230, 57, 70, 0.22) 48%,
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 22% 58% at calc(98% - var(--leak-x)) calc(52% - var(--leak-y)),
+            rgba(46, 196, 182, 0.36) 0%,
+            rgba(255, 179, 71, 0.18) 52%,
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 65% 18% at 50% 99%,
+            rgba(255, 92, 46, 0.34) 0%,
+            rgba(56, 189, 248, 0.14) 55%,
+            transparent 100%
+        );
+    transition: opacity var(--duration-base) ease, filter 450ms var(--ease-expo);
+}
+
+:root[data-theme="light"] .retro-film-leak {
+    mix-blend-mode: multiply;
+    opacity: 0.16;
+}
+
+.retro-film-grain {
+    position: fixed;
+    inset: -20%;
+    z-index: var(--z-scanlines);
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+    animation: filmDrift 7s steps(6) infinite;
+}
+
+@keyframes filmDrift {
+    0% { transform: translate3d(0, 0, 0); }
+    25% { transform: translate3d(-2%, 1.5%, 0); }
+    50% { transform: translate3d(1.5%, -2%, 0); }
+    75% { transform: translate3d(-1%, -1.5%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+}
 
 .crt-scanlines {
     position: fixed;
@@ -254,29 +313,66 @@ ul, ol {
         rgba(0, 0, 0, 0.16) 3px,
         rgba(0, 0, 0, 0.16) 4px
     );
-    opacity: 0.24;
+    opacity: 0.2;
     transition: opacity var(--duration-base) ease;
 }
 
 :root[data-theme="light"] .crt-scanlines {
-    opacity: 0.08;
+    opacity: 0.07;
+}
+
+.crt-glass-bezel {
+    position: fixed;
+    inset: max(0.25rem, env(safe-area-inset-top))
+           max(0.25rem, env(safe-area-inset-right))
+           max(0.25rem, env(safe-area-inset-bottom))
+           max(0.25rem, env(safe-area-inset-left));
+    z-index: var(--z-hud);
+    pointer-events: none;
+    border-radius: clamp(16px, 2.5vw, 30px);
+    border: 2px solid var(--border-strong);
+    box-shadow:
+        inset 0 0 64px rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 0 12px var(--bg);
+}
+
+:root[data-theme="light"] .crt-glass-bezel {
+    box-shadow:
+        inset 0 0 42px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 0 12px var(--bg);
 }
 
 :root[data-fx="off"] .crt-scanlines,
-:root[data-fx="off"] .viewfinder-frame::after {
+:root[data-fx="off"] .retro-film-leak,
+:root[data-fx="off"] .retro-film-grain {
     opacity: 0;
+}
+
+.dot-matrix-led {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--accent-soft);
 }
 
 .viewfinder-frame {
     position: fixed;
-    inset: max(0.35rem, env(safe-area-inset-top))
-           max(0.35rem, env(safe-area-inset-right))
-           max(0.35rem, env(safe-area-inset-bottom))
-           max(0.35rem, env(safe-area-inset-left));
+    inset: max(0.55rem, env(safe-area-inset-top))
+           max(0.55rem, env(safe-area-inset-right))
+           max(0.55rem, env(safe-area-inset-bottom))
+           max(0.55rem, env(safe-area-inset-left));
     z-index: var(--z-hud);
     pointer-events: none;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
 }
 
 .vf-bracket {
@@ -2726,6 +2822,8 @@ ul, ol {
     }
 
     .crt-scanlines,
+    .retro-film-leak,
+    .retro-film-grain,
     .camera-reticle,
     .crt-boot {
         display: none !important;
