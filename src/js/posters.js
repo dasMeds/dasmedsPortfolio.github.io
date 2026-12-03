@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function initPosterBento() {
     const filterBar = document.querySelector('#poster-filters');
@@ -108,10 +112,12 @@ export function initPosterBento() {
             const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 40);
             camera.position.set(0, 0.15, 7.2);
 
-            const ambient = new THREE.AmbientLight(0xEFEBCE, 1.45);
-            const keyLight = new THREE.DirectionalLight(0xD7CE93, 1.35);
+            const ambient = new THREE.AmbientLight(0xEFEBCE, 1.3);
+            const keyLight = new THREE.DirectionalLight(0xD7CE93, 1.45);
             keyLight.position.set(1.5, 4, 6);
-            scene.add(ambient, keyLight);
+            const rimLight = new THREE.PointLight(0xBB8588, 1.6, 18);
+            rimLight.position.set(-4.5, 2.2, 3.2);
+            scene.add(ambient, keyLight, rimLight);
 
             const loader = new THREE.TextureLoader();
             const meshes = cards.map(card => {
@@ -154,9 +160,11 @@ export function initPosterBento() {
             let inView = false;
             let rafId = 0;
 
+            let manualOverride = false;
             const stepTape = delta => {
                 const visible = getVisibleCards();
                 if (!visible.length) return;
+                manualOverride = true;
                 activeTapeIndex = (activeTapeIndex + delta + visible.length) % visible.length;
                 targetPos = activeTapeIndex;
                 updateCaption(visible[activeTapeIndex]);
@@ -169,8 +177,37 @@ export function initPosterBento() {
                 visible[activeTapeIndex]?.click();
             });
 
+            // Scroll-driven 3D VHS arc progression (noomoagency x arcmarumo)
+            ScrollTrigger.create({
+                trigger: vhsStage,
+                start: 'top 80%',
+                end: 'bottom 20%',
+                scrub: true,
+                onUpdate: self => {
+                    if (isDragging || manualOverride) return;
+                    const visible = getVisibleCards();
+                    if (visible.length <= 1) return;
+                    const nextIdx = Math.min(visible.length - 1, Math.round(self.progress * (visible.length - 1)));
+                    targetPos = self.progress * (visible.length - 1);
+                    if (nextIdx !== activeTapeIndex) {
+                        activeTapeIndex = nextIdx;
+                        updateCaption(visible[activeTapeIndex]);
+                    }
+                }
+            });
+
+            vhsCanvas.addEventListener('wheel', e => {
+                if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+                    e.preventDefault();
+                    manualOverride = true;
+                    const delta = (e.deltaX || e.deltaY) > 0 ? 1 : -1;
+                    stepTape(delta);
+                }
+            }, { passive: false });
+
             vhsCanvas.addEventListener('pointerdown', e => {
                 isDragging = true;
+                manualOverride = true;
                 dragStartX = e.clientX;
                 dragStartTarget = targetPos;
                 vhsCanvas.setPointerCapture(e.pointerId);

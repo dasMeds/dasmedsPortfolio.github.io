@@ -111,7 +111,8 @@ export function initVcrPlayer() {
             const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = noiseBuffer.getChannelData(0);
             for (let i = 0; i < bufferSize; i += 1) {
-                data[i] = (Math.random() * 2 - 1) * 0.28;
+                const crackle = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.95 : 0;
+                data[i] = (Math.random() * 2 - 1) * 0.32 + crackle;
             }
             tapeNoiseNode = audioCtx.createBufferSource();
             tapeNoiseNode.buffer = noiseBuffer;
@@ -119,23 +120,36 @@ export function initVcrPlayer() {
 
             const bp = audioCtx.createBiquadFilter();
             bp.type = 'bandpass';
-            bp.frequency.value = 1200;
-            bp.Q.value = 0.8;
+            bp.frequency.value = 1450;
+            bp.Q.value = 0.7;
+
+            const humOsc = audioCtx.createOscillator();
+            humOsc.type = 'sine';
+            humOsc.frequency.value = 60;
+            const humGain = audioCtx.createGain();
+            humGain.gain.value = 0.12;
 
             tapeHumGain = audioCtx.createGain();
             tapeHumGain.gain.value = 0;
             tapeNoiseNode.connect(bp);
             bp.connect(tapeHumGain);
+            humOsc.connect(humGain);
+            humGain.connect(tapeHumGain);
             tapeHumGain.connect(audioCtx.destination);
             tapeNoiseNode.start();
+            humOsc.start();
         }
-        tapeHumGain.gain.setTargetAtTime(vintageEq ? Math.min(0.012, vol * 0.014) : 0, audioCtx.currentTime, 0.1);
+        tapeHumGain.gain.setTargetAtTime(vintageEq ? Math.max(0.015, Math.min(0.055, vol * 0.065)) : 0, audioCtx.currentTime, 0.08);
     };
 
     const syncAudioFilter = () => {
         if (!audioHp || !audioLp || !audioCtx) return;
-        audioHp.frequency.setTargetAtTime(vintageEq ? 240 : 20, audioCtx.currentTime, 0.08);
-        audioLp.frequency.setTargetAtTime(vintageEq ? 3200 : 18000, audioCtx.currentTime, 0.08);
+        audioHp.frequency.setTargetAtTime(vintageEq ? 320 : 20, audioCtx.currentTime, 0.08);
+        audioLp.frequency.setTargetAtTime(vintageEq ? 2400 : 18000, audioCtx.currentTime, 0.08);
+        if (tapeHumGain) {
+            const vol = Number(volumeInput?.value || 45) / 100;
+            tapeHumGain.gain.setTargetAtTime(isPlaying && vintageEq ? Math.max(0.015, Math.min(0.055, vol * 0.065)) : 0, audioCtx.currentTime, 0.08);
+        }
     };
 
     const startLoFiSynth = volume => {
@@ -364,6 +378,8 @@ export function initVcrPlayer() {
         syncAudioFilter();
         if (isPlaying) {
             ensureVintageNoise(Number(volumeInput?.value || 45) / 100);
+        } else if (tapeHumGain && audioCtx) {
+            tapeHumGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
         }
     });
 
