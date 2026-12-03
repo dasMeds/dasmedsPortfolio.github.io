@@ -69,18 +69,6 @@ $firstTrack = $tracks[0] ?? [];
 
             <div class="nav-actions tv-hardware-switches">
                 <button
-                    class="tv-switch-btn tv-deck-toggle"
-                    id="tv-deck-toggle"
-                    type="button"
-                    aria-label="<?= e($hud['deckAria'] ?? 'Toggle VCR tape-deck music player') ?>"
-                    aria-expanded="false"
-                    aria-controls="vcr-deck"
-                >
-                    <span class="tv-led-dot tv-led-amber" aria-hidden="true"></span>
-                    <span><?= e($hud['deckLabel'] ?? 'TAPE DECK') ?></span>
-                </button>
-
-                <button
                     class="tv-switch-btn tv-bw-btn"
                     id="tv-bw-btn"
                     type="button"
@@ -182,7 +170,6 @@ $firstTrack = $tracks[0] ?? [];
             <button type="button" class="vcr-btn vcr-btn-play" id="vcr-play" aria-label="Play or pause" title="Play / Pause">▶</button>
             <button type="button" class="vcr-btn" id="vcr-next" aria-label="Next track" title="Next">▶▶</button>
             <button type="button" class="vcr-btn" id="vcr-shuffle" aria-label="Shuffle playlist" aria-pressed="false" title="Shuffle">SHF</button>
-            <button type="button" class="vcr-btn" id="vcr-vintage-eq" aria-label="Toggle vintage CRT sound filter" aria-pressed="true" title="Vintage CRT Speaker Filter">EQ: CRT</button>
             <div class="vcr-vol-osd" id="vcr-vol-osd" role="slider" aria-label="Tape deck volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45" tabindex="0">
                 <span class="vcr-vol-label">VOL</span>
                 <span class="vcr-vol-bars" id="vcr-vol-bars">

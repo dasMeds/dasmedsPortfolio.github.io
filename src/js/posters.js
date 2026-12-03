@@ -125,7 +125,7 @@ export function initPosterBento() {
         if (renderer) {
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 40);
-            camera.position.set(0, 0.12, 8.6);
+            camera.position.set(0, 0.08, 6.7);
 
             const ambient = new THREE.AmbientLight(0xEFEBCE, 1.35);
             const keyLight = new THREE.DirectionalLight(0xD7CE93, 1.45);

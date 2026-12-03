@@ -66,8 +66,9 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
     />
 </svg>
 <div class="scroll-status" id="scroll-status">
-    <button type="button" class="cassette-widget" id="cassette-widget" aria-label="Toggle tape deck music player" title="Toggle Tape Deck">
-        <svg viewBox="0 0 88 54" width="64" height="39" aria-hidden="true">
+    <button type="button" class="cassette-widget" id="cassette-widget" aria-label="Toggle tape deck music player" aria-expanded="false" aria-controls="vcr-deck" title="Toggle Tape Deck">
+        <span class="cassette-tape-label" id="cassette-label">TAPE // KONSENSYA</span>
+        <svg viewBox="0 0 88 54" width="96" height="59" aria-hidden="true">
             <rect x="2" y="2" width="84" height="50" rx="5" fill="#191A1D" stroke="#A3A380" stroke-width="2"/>
             <rect x="10" y="9" width="68" height="24" rx="2" fill="#0B0B0D" stroke="#606040" stroke-width="1.5"/>
             <rect x="33" y="15" width="22" height="12" rx="1.5" fill="#191A1D" stroke="#606040" stroke-width="1"/>

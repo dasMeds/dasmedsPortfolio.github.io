@@ -86,11 +86,9 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
             <canvas class="vhs-canvas" id="vhs-canvas"></canvas>
             <div class="vhs-hud-top">
                 <span class="mono-meta">[◀ / ▶ · CLICK TAPE]</span>
-                <div class="vhs-nav-btns">
-                    <button type="button" class="vcr-btn" id="vhs-prev" aria-label="Previous tape">◀</button>
-                    <button type="button" class="vcr-btn" id="vhs-next" aria-label="Next tape">▶</button>
-                </div>
             </div>
+            <button type="button" class="vcr-btn vhs-side-arrow vhs-side-prev" id="vhs-prev" aria-label="Previous tape">◀</button>
+            <button type="button" class="vcr-btn vhs-side-arrow vhs-side-next" id="vhs-next" aria-label="Next tape">▶</button>
         </div>
         <div class="vhs-caption" id="vhs-caption">
             <span class="vhs-caption-idx" id="vhs-caption-idx">01 · <?= e($posters[0]['category'] ?? '') ?></span>

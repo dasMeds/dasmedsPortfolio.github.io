@@ -152,7 +152,7 @@ function initTvHardware() {
         } else if (key === 'p') {
             togglePower();
         } else if (key === 'm') {
-            document.querySelector('#tv-deck-toggle')?.click();
+            document.querySelector('#cassette-widget')?.click();
         }
     });
 }

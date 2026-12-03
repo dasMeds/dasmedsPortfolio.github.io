@@ -3470,12 +3470,37 @@ body.is-degaussing body.is-channel-switching main {
 
 .cassette-widget {
     pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.22rem;
     padding: 0;
     border: none;
     background: transparent;
     cursor: pointer;
-    opacity: 0.85;
+    opacity: 0.9;
     transition: opacity 150ms ease, transform 180ms var(--ease-spring);
+}
+
+.cassette-tape-label {
+    max-width: 140px;
+    padding: 0.1rem 0.38rem;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    background: rgba(25, 26, 29, 0.85);
+    font-family: var(--font-osd);
+    font-size: 0.88rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--sand);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.is-music-playing .cassette-tape-label {
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 .cassette-widget:hover {
@@ -3545,7 +3570,7 @@ body.is-music-playing .cassette-reel {
 .vhs-canvas-wrap {
     position: relative;
     width: 100%;
-    height: clamp(340px, 50vh, 470px);
+    height: clamp(420px, 58vh, 560px);
     overflow: hidden;
 }
 
@@ -3573,10 +3598,24 @@ body.is-music-playing .cassette-reel {
     z-index: 2;
 }
 
-.vhs-nav-btns {
-    display: flex;
-    gap: 0.35rem;
-    pointer-events: auto;
+.vhs-side-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    min-width: 2.5rem;
+    height: 3.1rem;
+    font-size: 1rem;
+    background: rgba(11, 11, 13, 0.78);
+    border-color: var(--border-strong);
+}
+
+.vhs-side-prev {
+    left: 0.5rem;
+}
+
+.vhs-side-next {
+    right: 0.5rem;
 }
 
 .vhs-caption {

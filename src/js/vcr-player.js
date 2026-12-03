@@ -1,7 +1,7 @@
 export function initVcrPlayer() {
     const deck = document.querySelector('#vcr-deck');
-    const deckToggle = document.querySelector('#tv-deck-toggle');
-    if (!deck || !deckToggle) return;
+    const cassetteWidget = document.querySelector('#cassette-widget');
+    if (!deck) return;
 
     const tracks = window.portfolioData?.playlist?.tracks || [];
     if (!tracks.length) return;
@@ -12,14 +12,13 @@ export function initVcrPlayer() {
     const timecodeEl = deck.querySelector('#vcr-timecode');
     const volOsdEl = deck.querySelector('#vcr-vol-osd');
     const volSegs = [...deck.querySelectorAll('.vcr-vol-seg')];
+    const cassetteLabel = document.querySelector('#cassette-label');
     const externalEl = deck.querySelector('#vcr-external');
     const progressEl = deck.querySelector('#vcr-progress-fill');
     const playBtn = deck.querySelector('#vcr-play');
     const prevBtn = deck.querySelector('#vcr-prev');
     const nextBtn = deck.querySelector('#vcr-next');
     const shuffleBtn = deck.querySelector('#vcr-shuffle');
-    const vintageBtn = deck.querySelector('#vcr-vintage-eq');
-    const cassetteWidget = document.querySelector('#cassette-widget');
     const queueToggle = deck.querySelector('#vcr-queue-toggle');
     const queueDrawer = deck.querySelector('#vcr-queue-drawer');
     const closeBtn = deck.querySelector('#vcr-close');
@@ -29,23 +28,17 @@ export function initVcrPlayer() {
     let currentIndex = 0;
     let isPlaying = false;
     let isShuffle = false;
-    let vintageEq = true;
     let currentVolumePct = 45;
     let simElapsed = 0;
     const SIM_DURATION = 180;
     let tickTimer = 0;
     let audioEl = null;
-    let audioMediaNode = null;
-    let audioHp = null;
-    let audioLp = null;
     let ytPlayer = null;
     let ytApiPromise = null;
     let audioCtx = null;
     let synthGain = null;
     let synthOscA = null;
     let synthOscB = null;
-    let tapeHumGain = null;
-    let tapeNoiseNode = null;
 
     const pad2 = n => String(Math.floor(n)).padStart(2, '0');
     const fmtTime = sec => {
@@ -76,7 +69,7 @@ export function initVcrPlayer() {
 
     const setOpen = open => {
         deck.dataset.open = open ? 'true' : 'false';
-        deckToggle.setAttribute('aria-expanded', String(open));
+        cassetteWidget?.setAttribute('aria-expanded', String(open));
     };
 
     const stopAudioEngines = () => {
@@ -90,9 +83,6 @@ export function initVcrPlayer() {
         }
         if (synthGain && audioCtx) {
             synthGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
-        }
-        if (tapeHumGain && audioCtx) {
-            tapeHumGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
         }
         window.clearInterval(tickTimer);
         tickTimer = 0;
@@ -115,59 +105,6 @@ export function initVcrPlayer() {
             document.head.appendChild(script);
         });
         return ytApiPromise;
-    };
-
-    const ensureVintageNoise = vol => {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-
-        if (!tapeHumGain) {
-            const bufferSize = audioCtx.sampleRate * 2;
-            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = noiseBuffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i += 1) {
-                const crackle = Math.random() > 0.994 ? (Math.random() * 2 - 1) * 0.95 : 0;
-                data[i] = (Math.random() * 2 - 1) * 0.35 + crackle;
-            }
-            tapeNoiseNode = audioCtx.createBufferSource();
-            tapeNoiseNode.buffer = noiseBuffer;
-            tapeNoiseNode.loop = true;
-
-            const bp = audioCtx.createBiquadFilter();
-            bp.type = 'bandpass';
-            bp.frequency.value = 1400;
-            bp.Q.value = 0.65;
-
-            const humOsc = audioCtx.createOscillator();
-            humOsc.type = 'sine';
-            humOsc.frequency.value = 60;
-            const humGain = audioCtx.createGain();
-            humGain.gain.value = 0.14;
-
-            tapeHumGain = audioCtx.createGain();
-            tapeHumGain.gain.value = 0;
-            tapeNoiseNode.connect(bp);
-            bp.connect(tapeHumGain);
-            humOsc.connect(humGain);
-            humGain.connect(tapeHumGain);
-            tapeHumGain.connect(audioCtx.destination);
-            tapeNoiseNode.start();
-            humOsc.start();
-        }
-        tapeHumGain.gain.setTargetAtTime(vintageEq ? Math.max(0.02, Math.min(0.06, vol * 0.07)) : 0, audioCtx.currentTime, 0.08);
-    };
-
-    const syncAudioFilter = () => {
-        if (audioHp && audioLp && audioCtx) {
-            audioHp.frequency.setTargetAtTime(vintageEq ? 340 : 20, audioCtx.currentTime, 0.08);
-            audioLp.frequency.setTargetAtTime(vintageEq ? 2200 : 18000, audioCtx.currentTime, 0.08);
-        }
-        if (tapeHumGain && audioCtx) {
-            const vol = currentVolumePct / 100;
-            tapeHumGain.gain.setTargetAtTime(isPlaying && vintageEq ? Math.max(0.02, Math.min(0.06, vol * 0.07)) : 0, audioCtx.currentTime, 0.08);
-        }
     };
 
     const startLoFiSynth = volume => {
@@ -212,6 +149,7 @@ export function initVcrPlayer() {
         if (artistEl) artistEl.textContent = [track.artist, track.album].filter(Boolean).join(' · ');
         if (counterEl) counterEl.textContent = `${pad2(currentIndex + 1)} / ${pad2(tracks.length)}`;
         if (timecodeEl) timecodeEl.textContent = '00:00 / 00:00';
+        if (cassetteLabel) cassetteLabel.textContent = `TAPE // ${(track.title || '').toUpperCase()}`;
         if (externalEl && track.externalUrl) externalEl.href = track.externalUrl;
 
         queueItems.forEach((item, idx) => {
@@ -225,7 +163,6 @@ export function initVcrPlayer() {
         stopAudioEngines();
         isPlaying = true;
         deck.classList.add('is-playing');
-        deckToggle.classList.add('is-playing');
         document.body.classList.add('is-music-playing');
         if (playBtn) playBtn.textContent = '❚❚';
 
@@ -234,7 +171,6 @@ export function initVcrPlayer() {
         const volPct = currentVolumePct;
         const vol = volPct / 100;
 
-        // 1. Direct full-length HTML5 audio if configured
         if (track.audioUrl) {
             if (!audioEl) {
                 audioEl = new Audio();
@@ -252,21 +188,6 @@ export function initVcrPlayer() {
             audioEl.src = track.audioUrl;
             audioEl.volume = vol;
             try {
-                if (!audioMediaNode && (window.AudioContext || window.webkitAudioContext)) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!audioCtx) audioCtx = new AudioCtx();
-                    audioMediaNode = audioCtx.createMediaElementSource(audioEl);
-                    audioHp = audioCtx.createBiquadFilter();
-                    audioHp.type = 'highpass';
-                    audioLp = audioCtx.createBiquadFilter();
-                    audioLp.type = 'lowpass';
-                    audioMediaNode.connect(audioHp);
-                    audioHp.connect(audioLp);
-                    audioLp.connect(audioCtx.destination);
-                    syncAudioFilter();
-                }
-                if (audioCtx?.state === 'suspended') audioCtx.resume().catch(() => {});
-                ensureVintageNoise(vol);
                 await audioEl.play();
                 return;
             } catch {
@@ -274,10 +195,8 @@ export function initVcrPlayer() {
             }
         }
 
-        // 2. Full-length YouTube IFrame Player API playback (0:00 -> exact end)
         if (track.youtubeId && ytHost) {
             try {
-                ensureVintageNoise(vol);
                 const YT = await ensureYouTubeApi();
                 if (!isPlaying || currentIndex !== playIndex) return;
 
@@ -327,7 +246,6 @@ export function initVcrPlayer() {
             }
         }
 
-        // 3. Offline / fallback Web Audio CRT lo-fi synth
         startLoFiSynth(vol);
         tickTimer = window.setInterval(() => {
             simElapsed += 0.25;
@@ -348,7 +266,6 @@ export function initVcrPlayer() {
     const pausePlayback = () => {
         isPlaying = false;
         deck.classList.remove('is-playing');
-        deckToggle.classList.remove('is-playing');
         document.body.classList.remove('is-music-playing');
         if (playBtn) playBtn.textContent = '▶';
         stopAudioEngines();
@@ -372,21 +289,7 @@ export function initVcrPlayer() {
         selectTrack(currentIndex + 1, isPlaying);
     };
 
-    vintageBtn?.addEventListener('click', () => {
-        vintageEq = !vintageEq;
-        vintageBtn.setAttribute('aria-pressed', String(vintageEq));
-        vintageBtn.textContent = vintageEq ? 'EQ: CRT' : 'EQ: HI-FI';
-        syncAudioFilter();
-        if (isPlaying) {
-            ensureVintageNoise(currentVolumePct / 100);
-        }
-    });
-
     cassetteWidget?.addEventListener('click', () => {
-        setOpen(deck.dataset.open !== 'true');
-    });
-
-    deckToggle.addEventListener('click', () => {
         setOpen(deck.dataset.open !== 'true');
     });
 
