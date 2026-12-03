@@ -183,12 +183,12 @@ export function initMotion() {
     });
 
     const portrait = document.querySelector('.vf-portrait');
-    if (portrait) {
+    if (portrait && window.matchMedia('(min-width: 769px)').matches) {
         gsap.fromTo(
             portrait,
-            { y: 24 },
+            { y: 18 },
             {
-                y: -24,
+                y: -18,
                 ease: 'none',
                 scrollTrigger: {
                     trigger: '#about',

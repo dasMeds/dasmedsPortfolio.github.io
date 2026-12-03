@@ -84,25 +84,23 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
     <div class="vhs-stage" id="vhs-stage" aria-roledescription="carousel" aria-label="<?= e($sectionMeta['postersTitle'] ?? 'Poster VHS Showcase') ?>">
         <canvas class="vhs-canvas" id="vhs-canvas"></canvas>
         <div class="vhs-hud-top">
-            <span class="mono-meta">[SCROLL / DRAG]</span>
+            <span class="mono-meta">[SCROLL / DRAG · CLICK TAPE]</span>
             <div class="vhs-nav-btns">
                 <button type="button" class="vcr-btn" id="vhs-prev" aria-label="Previous tape">◀</button>
                 <button type="button" class="vcr-btn" id="vhs-next" aria-label="Next tape">▶</button>
             </div>
         </div>
+        <button type="button" class="vhs-center-cta" id="vhs-open" aria-label="Inspect active tape">
+            <span>[PLAY / INSPECT TAPE]</span>
+        </button>
         <div class="vhs-caption" id="vhs-caption">
-            <div class="vhs-caption-meta">
-                <span class="vhs-caption-idx" id="vhs-caption-idx">01 · <?= e($posters[0]['category'] ?? '') ?></span>
-                <h4 class="vhs-caption-title" id="vhs-caption-title"><?= e($posters[0]['title'] ?? '') ?></h4>
-                <p class="vhs-caption-desc" id="vhs-caption-desc"><?= e($posters[0]['intent'] ?? ($posters[0]['note'] ?? '')) ?></p>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm vhs-open" id="vhs-open">
-                <span>INSPECT TAPE ↗</span>
-            </button>
+            <span class="vhs-caption-idx" id="vhs-caption-idx">01 · <?= e($posters[0]['category'] ?? '') ?></span>
+            <h4 class="vhs-caption-title" id="vhs-caption-title"><?= e($posters[0]['title'] ?? '') ?></h4>
+            <p class="vhs-caption-desc" id="vhs-caption-desc"><?= e($posters[0]['intent'] ?? ($posters[0]['note'] ?? '')) ?></p>
         </div>
     </div>
 
-    <div class="poster-grid vhs-shelf-strip" id="poster-grid">
+    <div class="poster-grid sr-only" id="poster-grid">
         <?php foreach ($posters as $index => $poster):
             $title = (string) ($poster['title'] ?? '');
             $category = (string) ($poster['category'] ?? '');
@@ -145,7 +143,7 @@ $firstVideo = $videos[$featuredVideoIndex] ?? ($videos[0] ?? null);
         <?php endforeach; ?>
     </div>
 
-    <?php if (count($posters) > 4):
+    <?php if (false && count($posters) > 4):
         $showAllPostersText = str_replace('{total}', (string) count($posters), (string) ($sectionMeta['showAllPostersTemplate'] ?? ''));
     ?>
     <div class="disclosure-row" id="poster-disclosure-row">

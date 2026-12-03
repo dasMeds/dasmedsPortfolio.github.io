@@ -3439,15 +3439,14 @@ body.is-degaussing .tv-degauss-flash {
     padding-bottom: 0.18rem;
 }
 
-/* arcmarumo.com-style 3D Curved VHS Tape Arc Showcase */
+/* arcmarumo.com-style 3D Curved VHS Tape Arc Showcase (borderless floating CRT stage) */
 .vhs-stage {
     position: relative;
     width: 100%;
-    height: clamp(320px, 46vh, 440px);
-    margin-bottom: 1.15rem;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: radial-gradient(ellipse at 50% 45%, rgba(25, 26, 29, 0.9), rgba(11, 11, 13, 0.95));
+    height: clamp(420px, 60vh, 560px);
+    margin-bottom: 1.5rem;
+    border: none;
+    background: transparent;
     overflow: hidden;
 }
 
@@ -3465,13 +3464,14 @@ body.is-degaussing .tv-degauss-flash {
 
 .vhs-hud-top {
     position: absolute;
-    top: 0.75rem;
-    left: 0.9rem;
-    right: 0.9rem;
+    top: 0.45rem;
+    left: 0;
+    right: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     pointer-events: none;
+    z-index: 2;
 }
 
 .vhs-nav-btns {
@@ -3480,40 +3480,67 @@ body.is-degaussing .tv-degauss-flash {
     pointer-events: auto;
 }
 
+.vhs-center-cta {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    padding: 0.35rem 0.78rem;
+    border-radius: 3px;
+    border: 1px solid rgba(239, 235, 206, 0.35);
+    background: rgba(11, 11, 13, 0.72);
+    color: var(--text);
+    font-family: var(--font-osd);
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 150ms ease, border-color 150ms ease, transform 180ms var(--ease-spring);
+}
+
+.vhs-stage:hover .vhs-center-cta {
+    opacity: 1;
+    border-color: var(--accent);
+}
+
 .vhs-caption {
     position: absolute;
-    left: 0.9rem;
-    right: 0.9rem;
-    bottom: 0.75rem;
+    left: 50%;
+    bottom: 0.25rem;
+    transform: translateX(-50%);
+    width: min(640px, 92%);
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.65rem 0.85rem;
-    border-radius: 6px;
-    background: rgba(11, 11, 13, 0.78);
-    border: 1px solid var(--border);
-    pointer-events: auto;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.22rem;
+    padding: 0.35rem 0.5rem;
+    background: transparent;
+    border: none;
+    pointer-events: none;
+    z-index: 2;
 }
 
 .vhs-caption-idx {
     font-family: var(--font-osd);
     font-size: 1rem;
     color: var(--zzz-cyan);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
 }
 
 .vhs-caption-title {
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     color: var(--text);
-    margin-top: 0.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .vhs-caption-desc {
     font-size: 0.76rem;
     color: var(--text-muted);
-    max-width: 62ch;
+    max-width: 58ch;
 }
 
 .vhs-shelf-strip {

@@ -105,12 +105,12 @@ export function initPosterBento() {
 
         if (renderer) {
             const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 40);
-            camera.position.set(0, 0.25, 7.6);
+            const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 40);
+            camera.position.set(0, 0.15, 7.2);
 
-            const ambient = new THREE.AmbientLight(0xEFEBCE, 1.35);
-            const keyLight = new THREE.DirectionalLight(0xD7CE93, 1.2);
-            keyLight.position.set(2, 4, 5);
+            const ambient = new THREE.AmbientLight(0xEFEBCE, 1.45);
+            const keyLight = new THREE.DirectionalLight(0xD7CE93, 1.35);
+            keyLight.position.set(1.5, 4, 6);
             scene.add(ambient, keyLight);
 
             const loader = new THREE.TextureLoader();
@@ -118,26 +118,28 @@ export function initPosterBento() {
                 const group = new THREE.Group();
                 const tex = loader.load(card.dataset.image || '', () => renderer.render(scene, camera));
                 tex.colorSpace = THREE.SRGBColorSpace;
+                const frontMat = new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff });
 
                 const sleeve = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.55, 2.15, 0.22),
+                    new THREE.BoxGeometry(2.3, 3.15, 0.32),
                     [
                         new THREE.MeshStandardMaterial({ color: 0x191A1D, roughness: 0.7 }),
                         new THREE.MeshStandardMaterial({ color: 0x191A1D, roughness: 0.7 }),
                         new THREE.MeshStandardMaterial({ color: 0x606040, roughness: 0.6 }),
                         new THREE.MeshStandardMaterial({ color: 0x191A1D, roughness: 0.7 }),
-                        new THREE.MeshBasicMaterial({ map: tex }),
+                        frontMat,
                         new THREE.MeshStandardMaterial({ color: 0x191A1D, roughness: 0.7 }),
                     ]
                 );
                 // Protruding cassette reel cap at top of sleeve
                 const cap = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.18, 0.22, 0.14),
+                    new THREE.BoxGeometry(1.72, 0.28, 0.18),
                     new THREE.MeshStandardMaterial({ color: 0x26282e, roughness: 0.5 })
                 );
-                cap.position.y = 1.16;
+                cap.position.y = 1.66;
                 group.add(sleeve, cap);
                 group.userData.card = card;
+                group.userData.frontMat = frontMat;
                 scene.add(group);
                 return group;
             });
@@ -147,6 +149,8 @@ export function initPosterBento() {
             let isDragging = false;
             let dragStartX = 0;
             let dragStartTarget = 0;
+            let pointerTiltX = 0;
+            let pointerTiltY = 0;
             let inView = false;
             let rafId = 0;
 
@@ -172,6 +176,9 @@ export function initPosterBento() {
                 vhsCanvas.setPointerCapture(e.pointerId);
             });
             vhsCanvas.addEventListener('pointermove', e => {
+                const rect = vhsCanvas.getBoundingClientRect();
+                pointerTiltX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.14;
+                pointerTiltY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.1;
                 if (!isDragging) return;
                 const dx = (e.clientX - dragStartX) / 140;
                 const visible = getVisibleCards();
@@ -212,14 +219,18 @@ export function initPosterBento() {
                     }
                     group.visible = true;
                     const offset = vIdx - scrollPos;
-                    const angle = offset * 0.42;
-                    group.position.x = Math.sin(angle) * 4.2;
-                    group.position.z = Math.cos(angle) * 2.1 - 1.6 + (Math.abs(offset) < 0.4 ? 0.85 : 0);
-                    group.position.y = Math.abs(offset) < 0.4 ? 0.16 : -0.08;
-                    group.rotation.y = -angle * 0.85;
-                    group.rotation.x = Math.abs(offset) < 0.4 ? -0.05 : 0.04;
+                    const isCenter = Math.abs(offset) < 0.4;
+                    const angle = offset * 0.44;
+                    group.position.x = Math.sin(angle) * 5.2;
+                    group.position.z = Math.cos(angle) * 2.2 - 2.0 + (isCenter ? 0.95 : 0);
+                    group.position.y = isCenter ? 0.42 : 0.12;
+                    group.rotation.y = -angle * 0.62 + (isCenter ? pointerTiltX : 0);
+                    group.rotation.x = (isCenter ? -0.04 + pointerTiltY : 0.04);
+                    group.rotation.z = -offset * 0.055;
+                    const shade = isCenter ? 1.0 : Math.max(0.28, 0.55 - Math.abs(offset) * 0.14);
+                    group.userData.frontMat?.color.setScalar(shade);
                     const cap = group.children[1];
-                    if (cap) cap.position.y = Math.abs(offset) < 0.4 ? 1.22 : 1.08;
+                    if (cap) cap.position.y = isCenter ? 1.72 : 1.56;
                 });
 
                 renderer.render(scene, camera);
