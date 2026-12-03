@@ -109,8 +109,8 @@ export function initPosterBento() {
 
         if (renderer) {
             const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 40);
-            camera.position.set(0, 0.15, 7.2);
+            const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 40);
+            camera.position.set(0, 0.12, 8.6);
 
             const ambient = new THREE.AmbientLight(0xEFEBCE, 1.3);
             const keyLight = new THREE.DirectionalLight(0xD7CE93, 1.45);
@@ -177,11 +177,13 @@ export function initPosterBento() {
                 visible[activeTapeIndex]?.click();
             });
 
-            // Scroll-driven 3D VHS arc progression (noomoagency x arcmarumo)
+            // Pinned & Scroll-driven 3D VHS arc progression (noomoagency x arcmarumo)
+            const isDesktop = window.matchMedia('(min-width: 960px)').matches;
             ScrollTrigger.create({
                 trigger: vhsStage,
-                start: 'top 80%',
-                end: 'bottom 20%',
+                start: 'top 18%',
+                end: isDesktop ? '+=420' : 'bottom 20%',
+                pin: isDesktop,
                 scrub: true,
                 onUpdate: self => {
                     if (isDragging || manualOverride) return;
@@ -233,7 +235,8 @@ export function initPosterBento() {
             vhsCanvas.addEventListener('pointercancel', endDrag);
 
             const resize = () => {
-                const rect = vhsStage.getBoundingClientRect();
+                const wrap = vhsCanvas.parentElement || vhsStage;
+                const rect = wrap.getBoundingClientRect();
                 const w = Math.max(300, Math.round(rect.width));
                 const h = Math.max(260, Math.round(rect.height));
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -257,14 +260,14 @@ export function initPosterBento() {
                     group.visible = true;
                     const offset = vIdx - scrollPos;
                     const isCenter = Math.abs(offset) < 0.4;
-                    const angle = offset * 0.44;
-                    group.position.x = Math.sin(angle) * 5.2;
-                    group.position.z = Math.cos(angle) * 2.2 - 2.0 + (isCenter ? 0.95 : 0);
-                    group.position.y = isCenter ? 0.42 : 0.12;
-                    group.rotation.y = -angle * 0.62 + (isCenter ? pointerTiltX : 0);
+                    const angle = offset * 0.46;
+                    group.position.x = Math.sin(angle) * 4.8;
+                    group.position.z = Math.cos(angle) * 2.2 - 1.9 + (isCenter ? 0.95 : 0);
+                    group.position.y = isCenter ? 0.18 : -0.04;
+                    group.rotation.y = -angle * 0.6 + (isCenter ? pointerTiltX : 0);
                     group.rotation.x = (isCenter ? -0.04 + pointerTiltY : 0.04);
                     group.rotation.z = -offset * 0.055;
-                    const shade = isCenter ? 1.0 : Math.max(0.28, 0.55 - Math.abs(offset) * 0.14);
+                    const shade = isCenter ? 1.0 : Math.max(0.52, 0.78 - Math.abs(offset) * 0.12);
                     group.userData.frontMat?.color.setScalar(shade);
                     const cap = group.children[1];
                     if (cap) cap.position.y = isCenter ? 1.72 : 1.56;

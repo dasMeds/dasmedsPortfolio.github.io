@@ -11,6 +11,7 @@ export function initVcrPlayer() {
     const counterEl = deck.querySelector('#vcr-track-counter');
     const timecodeEl = deck.querySelector('#vcr-timecode');
     const volOsdEl = deck.querySelector('#vcr-vol-osd');
+    const volSegs = [...deck.querySelectorAll('.vcr-vol-seg')];
     const externalEl = deck.querySelector('#vcr-external');
     const progressEl = deck.querySelector('#vcr-progress-fill');
     const playBtn = deck.querySelector('#vcr-play');
@@ -18,7 +19,6 @@ export function initVcrPlayer() {
     const nextBtn = deck.querySelector('#vcr-next');
     const shuffleBtn = deck.querySelector('#vcr-shuffle');
     const vintageBtn = deck.querySelector('#vcr-vintage-eq');
-    const volumeInput = deck.querySelector('#vcr-volume');
     const queueToggle = deck.querySelector('#vcr-queue-toggle');
     const queueDrawer = deck.querySelector('#vcr-queue-drawer');
     const closeBtn = deck.querySelector('#vcr-close');
@@ -29,6 +29,7 @@ export function initVcrPlayer() {
     let isPlaying = false;
     let isShuffle = false;
     let vintageEq = true;
+    let currentVolumePct = 45;
     let simElapsed = 0;
     const SIM_DURATION = 180;
     let tickTimer = 0;
@@ -52,9 +53,27 @@ export function initVcrPlayer() {
     };
 
     const renderVolumeOsd = pct => {
-        if (!volOsdEl) return;
-        const filled = Math.round((Math.max(0, Math.min(100, pct)) / 100) * 12);
-        volOsdEl.textContent = `VOL ${'|'.repeat(filled)}${'-'.repeat(12 - filled)}`;
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        currentVolumePct = clamped;
+        const litCount = Math.round((clamped / 100) * volSegs.length);
+        volSegs.forEach((seg, idx) => {
+            seg.classList.toggle('is-lit', idx < litCount);
+        });
+        volOsdEl?.setAttribute('aria-valuenow', String(clamped));
+    };
+
+    const setVolumePct = pct => {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        renderVolumeOsd(clamped);
+        const vol = clamped / 100;
+        if (audioEl) audioEl.volume = vol;
+        if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(clamped);
+        if (isPlaying && synthGain && audioCtx) {
+            synthGain.gain.setTargetAtTime(Math.max(0, Math.min(0.055, vol * 0.055)), audioCtx.currentTime, 0.08);
+        }
+        if (tapeHumGain && audioCtx) {
+            tapeHumGain.gain.setTargetAtTime(isPlaying && vintageEq ? Math.max(0.015, Math.min(0.055, vol * 0.065)) : 0, audioCtx.currentTime, 0.08);
+        }
     };
 
     const setOpen = open => {
@@ -147,7 +166,7 @@ export function initVcrPlayer() {
         audioHp.frequency.setTargetAtTime(vintageEq ? 320 : 20, audioCtx.currentTime, 0.08);
         audioLp.frequency.setTargetAtTime(vintageEq ? 2400 : 18000, audioCtx.currentTime, 0.08);
         if (tapeHumGain) {
-            const vol = Number(volumeInput?.value || 45) / 100;
+            const vol = currentVolumePct / 100;
             tapeHumGain.gain.setTargetAtTime(isPlaying && vintageEq ? Math.max(0.015, Math.min(0.055, vol * 0.065)) : 0, audioCtx.currentTime, 0.08);
         }
     };
@@ -212,7 +231,7 @@ export function initVcrPlayer() {
 
         const playIndex = currentIndex;
         const track = tracks[playIndex] || {};
-        const volPct = Number(volumeInput?.value || 45);
+        const volPct = currentVolumePct;
         const vol = volPct / 100;
 
         // 1. Direct full-length HTML5 audio if configured
@@ -377,22 +396,45 @@ export function initVcrPlayer() {
         vintageBtn.textContent = vintageEq ? 'EQ: CRT' : 'EQ: HI-FI';
         syncAudioFilter();
         if (isPlaying) {
-            ensureVintageNoise(Number(volumeInput?.value || 45) / 100);
+            ensureVintageNoise(currentVolumePct / 100);
         } else if (tapeHumGain && audioCtx) {
             tapeHumGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
         }
     });
 
-    volumeInput?.addEventListener('input', () => {
-        const pct = Number(volumeInput.value);
-        const vol = pct / 100;
-        renderVolumeOsd(pct);
-        if (audioEl) audioEl.volume = vol;
-        if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(pct);
-        if (isPlaying && synthGain && audioCtx) {
-            synthGain.gain.setTargetAtTime(Math.max(0, Math.min(0.055, vol * 0.055)), audioCtx.currentTime, 0.08);
-        }
-    });
+    if (volOsdEl) {
+        let volDragging = false;
+        const applyVolFromPointer = clientX => {
+            const bars = volOsdEl.querySelector('#vcr-vol-bars') || volOsdEl;
+            const rect = bars.getBoundingClientRect();
+            if (rect.width <= 0) return;
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            setVolumePct(Math.round(ratio * 100));
+        };
+        volSegs.forEach(seg => {
+            seg.addEventListener('click', () => {
+                const step = Number(seg.dataset.volStep || 6);
+                setVolumePct(Math.round((step / volSegs.length) * 100));
+            });
+        });
+        volOsdEl.addEventListener('pointerdown', e => {
+            volDragging = true;
+            applyVolFromPointer(e.clientX);
+        });
+        window.addEventListener('pointermove', e => {
+            if (volDragging) applyVolFromPointer(e.clientX);
+        });
+        window.addEventListener('pointerup', () => { volDragging = false; });
+        volOsdEl.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                setVolumePct(currentVolumePct + 8);
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                setVolumePct(currentVolumePct - 8);
+            }
+        });
+    }
 
     queueToggle?.addEventListener('click', () => {
         if (!queueDrawer) return;
@@ -415,6 +457,6 @@ export function initVcrPlayer() {
     });
 
     window.addEventListener('pagehide', stopAudioEngines, { once: true });
-    renderVolumeOsd(Number(volumeInput?.value || 45));
+    renderVolumeOsd(currentVolumePct);
     renderTrack();
 }

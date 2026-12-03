@@ -130,9 +130,12 @@ export function initScene() {
     const updateHeroScrollFade = () => {
         if (!hero) return;
         const heroHeight = Math.max(hero.offsetHeight, 1);
-        const fadeDistance = heroHeight * 0.65;
-        const opacity = Math.max(0, Math.min(1, 1 - window.scrollY / fadeDistance));
+        const progress = Math.max(0, Math.min(1, window.scrollY / (heroHeight * 0.75)));
+        const opacity = Math.max(0, Math.min(1, 1 - window.scrollY / (heroHeight * 0.65)));
         canvas.style.opacity = opacity.toFixed(3);
+        camera.position.z = 5.2 - progress * 2.15;
+        camera.updateProjectionMatrix();
+        orb.scale.setScalar(1 + progress * 0.42);
     };
 
     const renderFrame = now => {

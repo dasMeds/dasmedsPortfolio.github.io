@@ -183,8 +183,14 @@ $firstTrack = $tracks[0] ?? [];
             <button type="button" class="vcr-btn" id="vcr-next" aria-label="Next track" title="Next">▶▶</button>
             <button type="button" class="vcr-btn" id="vcr-shuffle" aria-label="Shuffle playlist" aria-pressed="false" title="Shuffle">SHF</button>
             <button type="button" class="vcr-btn" id="vcr-vintage-eq" aria-label="Toggle vintage CRT sound filter" aria-pressed="true" title="Vintage CRT Speaker Filter">EQ: CRT</button>
-            <span class="vcr-vol-osd" id="vcr-vol-osd" aria-hidden="true">VOL |||||-------</span>
-            <input type="range" class="vcr-volume" id="vcr-volume" min="0" max="100" value="45" aria-label="Tape deck volume">
+            <div class="vcr-vol-osd" id="vcr-vol-osd" role="slider" aria-label="Tape deck volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45" tabindex="0">
+                <span class="vcr-vol-label">VOL</span>
+                <span class="vcr-vol-bars" id="vcr-vol-bars">
+                    <?php for ($v = 1; $v <= 12; $v++): ?>
+                    <button type="button" class="vcr-vol-seg<?= $v <= 5 ? ' is-lit' : '' ?>" data-vol-step="<?= e((string) $v) ?>" aria-label="Volume <?= e((string) round(($v / 12) * 100)) ?>%"></button>
+                    <?php endfor; ?>
+                </span>
+            </div>
             <a
                 href="<?= e($firstTrack['externalUrl'] ?? ($playlist['sourceUrl'] ?? '#')) ?>"
                 target="_blank"
