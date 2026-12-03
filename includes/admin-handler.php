@@ -231,6 +231,12 @@ function admin_validate_records(array $data): array
         } else {
             unset($record['verifyUrl']);
         }
+        if (isset($record['featured'])) {
+            $record['featured'] = (bool) $record['featured'];
+            if (!$record['featured']) {
+                unset($record['featured']);
+            }
+        }
         $data['certifications'][$index] = $record;
     }
 
@@ -270,6 +276,28 @@ function admin_validate_records(array $data): array
         foreach ($record['technologies'] as $technologyIndex => $technology) {
             $record['technologies'][$technologyIndex] = admin_string($technology, 'Technology', 80);
         }
+        if (isset($record['category']) && $record['category'] !== '') {
+            $record['category'] = admin_string($record['category'], "Repository {$index} category", 40);
+        } else {
+            unset($record['category']);
+        }
+        if (isset($record['year']) && $record['year'] !== '') {
+            $record['year'] = admin_string($record['year'], "Repository {$index} year", 10);
+        } else {
+            unset($record['year']);
+        }
+        if (isset($record['liveUrl']) && $record['liveUrl'] !== '') {
+            $liveUrl = admin_string($record['liveUrl'], "Repository {$index} live URL", 500);
+            if (parse_url($liveUrl, PHP_URL_SCHEME) !== 'https' || !is_string(parse_url($liveUrl, PHP_URL_HOST))) {
+                admin_json(400, ['error' => 'Repository live links must use HTTPS.']);
+            }
+            $record['liveUrl'] = $liveUrl;
+        } else {
+            unset($record['liveUrl']);
+        }
+        if (isset($record['featured'])) {
+            $record['featured'] = (bool) $record['featured'];
+        }
         $data['repositories'][$index] = $record;
     }
 
@@ -287,6 +315,12 @@ function admin_validate_records(array $data): array
         }
         foreach ($record['software'] as $softwareIndex => $software) {
             $record['software'][$softwareIndex] = admin_string($software, 'Video software', 80);
+        }
+        if (isset($record['featured'])) {
+            $record['featured'] = (bool) $record['featured'];
+            if (!$record['featured']) {
+                unset($record['featured']);
+            }
         }
         $data['videos'][$index] = $record;
     }

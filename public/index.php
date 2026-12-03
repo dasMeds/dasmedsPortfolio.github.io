@@ -46,8 +46,8 @@ require __DIR__ . '/../includes/orb.php';
     <main id="main-content">
         <?php
         require __DIR__ . '/../includes/sections/hero.php';
-        require __DIR__ . '/../includes/sections/about.php';
         require __DIR__ . '/../includes/sections/work.php';
+        require __DIR__ . '/../includes/sections/about.php';
         require __DIR__ . '/../includes/sections/experience.php';
         require __DIR__ . '/../includes/sections/showcase.php';
         require __DIR__ . '/../includes/sections/certifications.php';

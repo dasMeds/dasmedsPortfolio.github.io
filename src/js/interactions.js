@@ -4,6 +4,7 @@ function initLightbox() {
     const modal = document.querySelector('#poster-modal');
     if (!modal) return;
 
+    const lbMeta = window.portfolioData?.sections?.lightbox || {};
     const dialog = modal.querySelector('.modal-dialog');
     const modalImg = modal.querySelector('#modal-img');
     const modalTitle = modal.querySelector('#modal-title');
@@ -19,18 +20,25 @@ function initLightbox() {
     const prevBtn = modal.querySelector('.modal-previous');
     const nextBtn = modal.querySelector('.modal-next');
 
+    const fallbackValue = lbMeta.fallbackValue || '—';
+
     let items = [];
     let currentIndex = -1;
     let lastFocused = null;
 
     const openItem = (card, focusClose = false) => {
-        const isCert = card.classList.contains('cert-card');
-        const selector = isCert ? '.cert-card:not([hidden])' : '.poster-card:not([hidden])';
+        const isFeaturedCert = card.classList.contains('cert-featured-card');
+        const isLedgerCert = card.classList.contains('cert-card');
+        const isCert = isFeaturedCert || isLedgerCert;
+
+        const selector = isFeaturedCert
+            ? '.cert-featured-card:not([hidden])'
+            : (isLedgerCert ? '.cert-card:not([hidden])' : '.poster-card:not([hidden])');
         items = [...document.querySelectorAll(selector)];
-        currentIndex = items.indexOf(card);
+        currentIndex = Math.max(0, items.indexOf(card));
 
         const imageSrc = card.dataset.image || card.querySelector('img')?.src || '';
-        const title = card.dataset.title || 'Portfolio Item';
+        const title = card.dataset.title || '';
 
         if (modalImg) {
             modalImg.src = imageSrc;
@@ -39,9 +47,8 @@ function initLightbox() {
         if (modalTitle) modalTitle.textContent = title;
 
         if (modalSerial) {
-            modalSerial.textContent = isCert
-                ? `CREDENTIAL ${String(currentIndex + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`
-                : `POSTER ${String(currentIndex + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+            const prefix = isCert ? (lbMeta.credentialPrefix || '') : (lbMeta.posterPrefix || '');
+            modalSerial.textContent = `${prefix} ${String(currentIndex + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`.trim();
         }
 
         if (modalDesc) {
@@ -51,17 +58,17 @@ function initLightbox() {
         }
 
         if (specLabelOne && specValueOne) {
-            specLabelOne.textContent = isCert ? 'ISSUER' : 'TOOLS';
+            specLabelOne.textContent = isCert ? (lbMeta.issuerLabel || '') : (lbMeta.toolsLabel || '');
             specValueOne.textContent = isCert
-                ? (card.dataset.issuer || 'Not listed')
-                : (card.dataset.tools || 'Visual Design');
+                ? (card.dataset.issuer || fallbackValue)
+                : (card.dataset.tools || fallbackValue);
         }
 
         if (specLabelTwo && specValueTwo) {
-            specLabelTwo.textContent = isCert ? 'ISSUED' : 'CATEGORY';
+            specLabelTwo.textContent = isCert ? (lbMeta.issuedLabel || '') : (lbMeta.categoryLabel || '');
             specValueTwo.textContent = isCert
-                ? (card.dataset.date || 'Not listed')
-                : (card.dataset.category || 'Artwork');
+                ? (card.dataset.date || fallbackValue)
+                : (card.dataset.category || fallbackValue);
         }
 
         if (externalLink) {
@@ -70,7 +77,11 @@ function initLightbox() {
                 externalLink.href = url;
                 externalLink.hidden = false;
                 const span = externalLink.querySelector('span');
-                if (span) span.textContent = card.dataset.verifyUrl ? 'Verify credential ↗' : 'Open PDF ↗';
+                if (span) {
+                    span.textContent = card.dataset.verifyUrl
+                        ? (lbMeta.verifyLabel || '')
+                        : (lbMeta.pdfLabel || '');
+                }
             } else {
                 externalLink.hidden = true;
             }
@@ -148,9 +159,12 @@ function initMobileDrawer() {
     const drawer = document.querySelector('#mobile-drawer');
     if (!toggle || !drawer) return;
 
+    const openLabel = toggle.dataset.openLabel || '';
+    const closeLabel = toggle.dataset.closeLabel || '';
+
     const setOpen = open => {
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        toggle.setAttribute('aria-label', open ? closeLabel : openLabel);
         drawer.classList.toggle('is-open', open);
         drawer.setAttribute('aria-hidden', String(!open));
         document.dispatchEvent(new CustomEvent('portfolio:scroll-lock', { detail: { locked: open } }));
@@ -174,26 +188,56 @@ function initMobileDrawer() {
     });
 }
 
+function initMagneticButtons() {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    if (reducedMotion || !finePointer) return;
+
+    document.querySelectorAll('[data-magnetic]').forEach(btn => {
+        btn.addEventListener('pointermove', event => {
+            if (event.pointerType !== 'mouse') return;
+            const rect = btn.getBoundingClientRect();
+            const dx = ((event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)) * 3.5;
+            const dy = ((event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)) * 3.5;
+            btn.style.setProperty('--mag-x', `${Math.max(-4, Math.min(4, dx)).toFixed(2)}px`);
+            btn.style.setProperty('--mag-y', `${Math.max(-4, Math.min(4, dy)).toFixed(2)}px`);
+        }, { passive: true });
+
+        btn.addEventListener('pointerleave', () => {
+            btn.style.setProperty('--mag-x', '0px');
+            btn.style.setProperty('--mag-y', '0px');
+        });
+    });
+}
+
 function initContact() {
     const copyEmailBtn = document.querySelector('#copy-email-btn');
     copyEmailBtn?.addEventListener('click', async () => {
         const email = copyEmailBtn.dataset.copyText;
         const label = copyEmailBtn.querySelector('span');
         if (!email || !label) return;
+        const defaultLabel = copyEmailBtn.dataset.labelDefault || label.textContent;
+        const copiedLabel = copyEmailBtn.dataset.labelCopied || defaultLabel;
+        const failedLabel = copyEmailBtn.dataset.labelFailed || defaultLabel;
+
         try {
             await copyText(email);
-            label.textContent = 'Copied!';
-            window.setTimeout(() => { label.textContent = 'Copy'; }, 1800);
+            label.textContent = copiedLabel;
         } catch {
-            label.textContent = 'Copy failed';
-            window.setTimeout(() => { label.textContent = 'Copy'; }, 1800);
+            label.textContent = failedLabel;
         }
+        window.setTimeout(() => { label.textContent = defaultLabel; }, 1600);
     });
 
     const form = document.querySelector('#contact-form');
     const feedback = document.querySelector('#contact-feedback');
     const submitBtn = document.querySelector('#contact-submit');
     if (!form || !feedback || !submitBtn) return;
+
+    const validationError = form.dataset.validationError || '';
+    const sendingLabel = form.dataset.sendingLabel || '';
+    const successFallback = form.dataset.successFallback || '';
+    const errorFallback = form.dataset.errorFallback || '';
 
     const setFeedback = (message, isError = false) => {
         feedback.textContent = message;
@@ -208,14 +252,14 @@ function initContact() {
         const message = String(data.message || '').trim();
 
         if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
-            setFeedback('Please enter a valid name, email address, and message.', true);
+            setFeedback(validationError, true);
             return;
         }
 
         submitBtn.disabled = true;
         const btnLabel = submitBtn.querySelector('span');
-        const originalText = btnLabel?.textContent || 'Send Message';
-        if (btnLabel) btnLabel.textContent = 'Sending…';
+        const originalText = btnLabel?.textContent || '';
+        if (btnLabel && sendingLabel) btnLabel.textContent = sendingLabel;
         setFeedback('');
 
         try {
@@ -229,12 +273,12 @@ function initContact() {
             });
             const result = await response.json();
             if (!response.ok) {
-                throw new Error(result.error || 'The message could not be delivered.');
+                throw new Error(result.error || errorFallback);
             }
-            setFeedback(result.message || 'Thanks! Your message has been sent.');
+            setFeedback(result.message || successFallback);
             form.reset();
         } catch (error) {
-            setFeedback(error.message || 'Unable to send message right now.', true);
+            setFeedback(error.message || errorFallback, true);
         } finally {
             submitBtn.disabled = false;
             if (btnLabel) btnLabel.textContent = originalText;
@@ -244,22 +288,13 @@ function initContact() {
 
 function initClocks() {
     const manilaClock = document.querySelector('#manila-clock');
-    const utcClock = document.querySelector('#utc-clock');
-    if (!manilaClock || !utcClock) return;
+    if (!manilaClock) return;
 
     const tz = window.portfolioData?.site?.timezone || 'Asia/Manila';
     const localFmt = new Intl.DateTimeFormat('en-GB', {
         timeZone: tz,
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    });
-    const utcFmt = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'UTC',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
         hour12: false
     });
 
@@ -267,16 +302,16 @@ function initClocks() {
         const now = new Date();
         manilaClock.dateTime = now.toISOString();
         manilaClock.textContent = localFmt.format(now);
-        utcClock.textContent = utcFmt.format(now);
     };
 
     tick();
-    window.setInterval(tick, 1000);
+    window.setInterval(tick, 15000);
 }
 
 export function initInteractions() {
     initLightbox();
     initMobileDrawer();
+    initMagneticButtons();
     initContact();
     initClocks();
 }

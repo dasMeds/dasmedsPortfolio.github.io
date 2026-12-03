@@ -7,13 +7,18 @@ const formatDate = date => new Intl.DateTimeFormat('en-US', {
 
 export function initCertificateLedger() {
     const certifications = window.portfolioData?.certifications;
+    const meta = window.portfolioData?.sections?.certifications || {};
     const section = document.querySelector('#certifications');
+    const featuredWrap = section?.querySelector('#cert-featured-wrap');
+    const featuredGrid = section?.querySelector('#cert-featured-grid');
     const grid = section?.querySelector('#cert-grid');
     const filtersContainer = section?.querySelector('#cert-filters');
     const searchInput = section?.querySelector('#cert-search');
     const sortButton = section?.querySelector('#cert-sort-toggle');
     const summary = section?.querySelector('#cert-summary');
     const emptyState = section?.querySelector('#cert-empty');
+    const disclosureRow = section?.querySelector('#cert-disclosure-row');
+    const expandToggle = section?.querySelector('#cert-expand-toggle');
     const preview = section?.querySelector('#cert-preview');
     const previewImg = preview?.querySelector('img');
 
@@ -21,12 +26,75 @@ export function initCertificateLedger() {
         return;
     }
 
+    const initialLimit = Number(meta.initialLimit) || 8;
+    const allLabel = meta.filterAllLabel || '';
+    const sortNewestLabel = meta.sortNewest || '';
+    const sortOldestLabel = meta.sortOldest || '';
+    const previewActionLabel = meta.actionPreview || '';
+    const verifyActionLabel = meta.actionVerify || '';
+    const pdfActionLabel = meta.actionPdf || '';
+    const countTemplate = meta.countTemplate || '{shown} / {total}';
+    const showAllTemplate = meta.showAllTemplate || '';
+    const showLessLabel = meta.showLessLabel || '';
+
     const tracks = [...new Set(certifications.map(item => item.track).filter(Boolean))];
+    const sourceList = certifications.map((item, sourceIndex) => ({ ...item, sourceIndex }));
+
     let activeTrack = 'all';
     let searchQuery = '';
     let newestFirst = true;
+    let expanded = false;
 
-    const sourceList = certifications.map((item, sourceIndex) => ({ ...item, sourceIndex }));
+    const assignCardDataset = (el, item) => {
+        el.dataset.id = item.id;
+        el.dataset.title = item.title;
+        el.dataset.image = item.image;
+        el.dataset.issuer = item.issuer;
+        el.dataset.date = formatDate(item.date);
+        el.dataset.track = item.track;
+        el.dataset.description = `${item.track} · ${item.issuer} · ${formatDate(item.date)}`;
+        if (item.verifyUrl) el.dataset.verifyUrl = item.verifyUrl;
+        if (item.document) el.dataset.document = item.document;
+    };
+
+    const renderFeatured = () => {
+        if (!featuredWrap || !featuredGrid) return;
+        const featured = sourceList.filter(item => item.featured);
+        if (!featured.length) {
+            featuredWrap.hidden = true;
+            return;
+        }
+        const fragment = document.createDocumentFragment();
+        featured.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'card cert-featured-card';
+            assignCardDataset(btn, item);
+
+            const thumb = document.createElement('img');
+            thumb.className = 'cert-featured-thumb';
+            thumb.src = item.image;
+            thumb.alt = item.title;
+            thumb.width = 480;
+            thumb.height = 300;
+            thumb.loading = 'lazy';
+            thumb.decoding = 'async';
+
+            const info = document.createElement('div');
+            const title = document.createElement('span');
+            title.className = 'cert-featured-title';
+            title.textContent = item.title;
+            const metaLine = document.createElement('span');
+            metaLine.className = 'cert-featured-meta';
+            metaLine.textContent = `${item.track} · ${formatDate(item.date)}`;
+            info.append(title, metaLine);
+
+            btn.append(thumb, info);
+            fragment.append(btn);
+        });
+        featuredGrid.replaceChildren(fragment);
+        featuredWrap.hidden = false;
+    };
 
     const getFiltered = () => {
         const query = searchQuery.trim().toLowerCase();
@@ -61,7 +129,7 @@ export function initCertificateLedger() {
         };
 
         filtersContainer.replaceChildren(
-            createPill('All', 'all', certifications.length),
+            createPill(allLabel, 'all', certifications.length),
             ...tracks.map(track => createPill(
                 track,
                 track,
@@ -70,90 +138,96 @@ export function initCertificateLedger() {
         );
     };
 
-    const renderCards = () => {
+    const renderLedger = () => {
         const items = getFiltered();
+        const isFiltered = activeTrack !== 'all' || searchQuery.trim() !== '';
+        const shouldCollapse = !isFiltered && !expanded && items.length > initialLimit;
         const fragment = document.createDocumentFragment();
 
-        items.forEach(item => {
-            const card = document.createElement('article');
-            card.className = 'card cert-card';
-            card.tabIndex = 0;
-            card.setAttribute('role', 'button');
-            card.dataset.title = item.title;
-            card.dataset.image = item.image;
-            card.dataset.issuer = item.issuer;
-            card.dataset.date = formatDate(item.date);
-            card.dataset.track = item.track;
-            card.dataset.description = `${item.track} credential issued by ${item.issuer} on ${formatDate(item.date)}.`;
-            if (item.verifyUrl) card.dataset.verifyUrl = item.verifyUrl;
-            if (item.document) card.dataset.document = item.document;
+        items.forEach((item, index) => {
+            const row = document.createElement('article');
+            row.className = 'cert-card';
+            assignCardDataset(row, item);
+            if (shouldCollapse && index >= initialLimit) {
+                row.hidden = true;
+            }
 
-            const head = document.createElement('div');
-            head.className = 'cert-card-head';
-            const track = document.createElement('span');
-            track.className = 'cert-track';
-            track.textContent = item.track;
             const date = document.createElement('time');
             date.className = 'cert-date';
             date.dateTime = item.date;
             date.textContent = formatDate(item.date);
-            head.append(track, date);
 
-            const body = document.createElement('div');
-            const title = document.createElement('h3');
+            const title = document.createElement('h4');
             title.className = 'cert-title';
+            title.title = item.title;
             title.textContent = item.title;
+
             const issuer = document.createElement('p');
             issuer.className = 'cert-issuer';
             issuer.textContent = item.issuer;
-            body.append(title, issuer);
 
-            const foot = document.createElement('div');
-            foot.className = 'cert-card-foot';
+            const track = document.createElement('span');
+            track.className = 'cert-track';
+            track.textContent = item.track;
+
+            const actions = document.createElement('div');
+            actions.className = 'cert-actions';
+
+            const previewBtn = document.createElement('button');
+            previewBtn.type = 'button';
+            previewBtn.className = 'cert-action-btn';
+            previewBtn.dataset.certOpen = '1';
+            previewBtn.textContent = previewActionLabel;
+            actions.append(previewBtn);
 
             if (item.verifyUrl) {
-                const badge = document.createElement('a');
-                badge.className = 'cert-verified';
-                badge.href = item.verifyUrl;
-                badge.target = '_blank';
-                badge.rel = 'noopener noreferrer';
-                badge.textContent = '✓ Verified';
-                foot.append(badge);
-            } else {
-                const status = document.createElement('span');
-                status.className = 'mono-meta';
-                status.textContent = item.id.toUpperCase();
-                foot.append(status);
+                const verify = document.createElement('a');
+                verify.className = 'cert-action-link is-verified';
+                verify.href = item.verifyUrl;
+                verify.target = '_blank';
+                verify.rel = 'noopener noreferrer';
+                verify.textContent = verifyActionLabel;
+                actions.append(verify);
             }
 
             if (item.document) {
                 const pdf = document.createElement('a');
-                pdf.className = 'mono-meta';
+                pdf.className = 'cert-action-link';
                 pdf.href = item.document;
                 pdf.download = '';
-                pdf.textContent = 'PDF ↓';
-                foot.append(pdf);
-            } else {
-                const inspect = document.createElement('span');
-                inspect.className = 'mono-meta';
-                inspect.textContent = 'Preview →';
-                foot.append(inspect);
+                pdf.textContent = pdfActionLabel;
+                actions.append(pdf);
             }
 
-            card.append(head, body, foot);
-            fragment.append(card);
+            row.append(date, title, issuer, track, actions);
+            fragment.append(row);
         });
 
         grid.replaceChildren(fragment);
         if (emptyState) emptyState.hidden = items.length > 0;
-        summary.textContent = `${String(items.length).padStart(2, '0')} OF ${String(certifications.length).padStart(2, '0')} CREDENTIALS`;
+
+        summary.textContent = countTemplate
+            .replace('{shown}', String(items.length).padStart(2, '0'))
+            .replace('{total}', String(certifications.length).padStart(2, '0'));
+
+        if (disclosureRow && expandToggle) {
+            const canToggle = !isFiltered && items.length > initialLimit;
+            disclosureRow.hidden = !canToggle;
+            expandToggle.setAttribute('aria-expanded', String(expanded));
+            const labelSpan = expandToggle.querySelector('span');
+            if (labelSpan) {
+                labelSpan.textContent = expanded
+                    ? showLessLabel
+                    : showAllTemplate.replace('{total}', String(items.length));
+            }
+        }
     };
 
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     const movePreview = (x, y) => {
         if (!preview) return;
-        const w = preview.offsetWidth || 280;
-        const h = preview.offsetHeight || 210;
+        const w = preview.offsetWidth || 260;
+        const h = preview.offsetHeight || 195;
         const clampedX = Math.max(12, Math.min(window.innerWidth - w - 12, x + 20));
         const clampedY = Math.max(12, Math.min(window.innerHeight - h - 12, y + 16));
         preview.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0)`;
@@ -172,19 +246,31 @@ export function initCertificateLedger() {
         if (next === activeTrack) return;
         activeTrack = next;
         renderFilters();
-        renderCards();
+        renderLedger();
     });
 
     searchInput?.addEventListener('input', () => {
         searchQuery = searchInput.value;
-        renderCards();
+        renderLedger();
     });
 
     sortButton.addEventListener('click', () => {
         newestFirst = !newestFirst;
         sortButton.setAttribute('aria-pressed', String(newestFirst));
-        sortButton.textContent = newestFirst ? 'Newest first' : 'Oldest first';
-        renderCards();
+        sortButton.textContent = newestFirst ? sortNewestLabel : sortOldestLabel;
+        renderLedger();
+    });
+
+    expandToggle?.addEventListener('click', () => {
+        expanded = !expanded;
+        renderLedger();
+    });
+
+    featuredGrid?.addEventListener('click', event => {
+        const card = event.target instanceof Element ? event.target.closest('.cert-featured-card') : null;
+        if (card) {
+            document.dispatchEvent(new CustomEvent('portfolio:open-lightbox', { detail: { card } }));
+        }
     });
 
     grid.addEventListener('click', event => {
@@ -192,14 +278,6 @@ export function initCertificateLedger() {
         if (target?.closest('a')) return;
         const card = target?.closest('.cert-card');
         if (!card) return;
-        document.dispatchEvent(new CustomEvent('portfolio:open-lightbox', { detail: { card } }));
-    });
-
-    grid.addEventListener('keydown', event => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        const card = event.target instanceof Element ? event.target.closest('.cert-card') : null;
-        if (!card) return;
-        event.preventDefault();
         document.dispatchEvent(new CustomEvent('portfolio:open-lightbox', { detail: { card } }));
     });
 
@@ -223,6 +301,7 @@ export function initCertificateLedger() {
         grid.addEventListener('pointerleave', hidePreview);
     }
 
+    renderFeatured();
     renderFilters();
-    renderCards();
+    renderLedger();
 }

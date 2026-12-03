@@ -3,18 +3,23 @@ declare(strict_types=1);
 
 $sectionMeta = $portfolioData['sections']['experience'] ?? [];
 $items = $portfolioData['experience']['items'] ?? [];
+
+usort(
+    $items,
+    static fn (array $a, array $b): int => strcmp((string) ($b['startDate'] ?? ''), (string) ($a['startDate'] ?? ''))
+);
 ?>
 <section id="experience" class="section container">
     <header class="section-header" data-reveal>
         <div class="section-header-main">
-            <span class="eyebrow"><?= e($sectionMeta['label'] ?? '03 / TRAJECTORY') ?></span>
-            <h2 class="section-title"><?= e($sectionMeta['title'] ?? 'Education & Experience') ?></h2>
+            <span class="eyebrow"><?= e($sectionMeta['label'] ?? '') ?></span>
+            <h2 class="section-title"><?= e($sectionMeta['title'] ?? '') ?></h2>
             <?php if (!empty($sectionMeta['subtitle'])): ?>
             <p class="section-subtitle"><?= e($sectionMeta['subtitle']) ?></p>
             <?php endif; ?>
         </div>
         <div class="section-header-aside">
-            <span class="mono-meta"><?= sprintf('%02d', count($items)) ?> MILESTONES</span>
+            <span class="mono-meta"><?= sprintf('%02d', count($items)) ?> <?= e($sectionMeta['milestonesUnit'] ?? '') ?></span>
         </div>
     </header>
 
@@ -26,8 +31,7 @@ $items = $portfolioData['experience']['items'] ?? [];
         <?php foreach ($items as $item): ?>
         <article class="timeline-item" data-reveal>
             <div class="timeline-marker">
-                <div class="timeline-year"><?= e($item['year'] ?? '') ?></div>
-                <div class="timeline-period"><?= e($item['period'] ?? '') ?></div>
+                <span class="timeline-period"><?= e($item['period'] ?? '') ?></span>
             </div>
 
             <span class="timeline-node" aria-hidden="true"></span>

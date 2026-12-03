@@ -57,6 +57,7 @@ button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
 }
 
 .admin-field textarea { min-height: 6rem; resize: vertical; }
+.admin-field input[type="checkbox"] { width: 1.15rem; min-height: 1.15rem; justify-self: start; accent-color: #e6c697; }
 #admin-login-form button, #admin-save, .admin-secondary, .admin-danger, .admin-sections button, .admin-record {
     min-height: 2.65rem;
     border: 1px solid #56585d;

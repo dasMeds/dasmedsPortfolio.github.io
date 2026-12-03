@@ -1,3 +1,5 @@
+const WEEKS_SHOWN = 12;
+
 const formatDate = date => new Intl.DateTimeFormat('en', {
     month: 'short',
     day: 'numeric',
@@ -15,90 +17,115 @@ const getActivityLevel = count => {
     return 4;
 };
 
-const renderContributions = (grid, events) => {
+const renderTwelveWeekStrip = (grid, events, singularUnit, pluralUnit) => {
     const today = new Date();
     const end = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
     const start = new Date(end);
-    start.setUTCDate(start.getUTCDate() - end.getUTCDay() - 52 * 7);
-    const activityByDate = new Map();
+    start.setUTCDate(start.getUTCDate() - end.getUTCDay() - (WEEKS_SHOWN - 1) * 7);
 
+    const activityByDate = new Map();
     events.forEach(event => {
         if (!event.created_at) return;
         const key = event.created_at.slice(0, 10);
         activityByDate.set(key, (activityByDate.get(key) || 0) + 1);
     });
 
+    const totalCells = WEEKS_SHOWN * 7;
     const fragment = document.createDocumentFragment();
-    for (let index = 0; index < 53 * 7; index += 1) {
+    for (let index = 0; index < totalCells; index += 1) {
         const date = new Date(start);
         date.setUTCDate(start.getUTCDate() + index);
+        if (date > end) {
+            const spacer = document.createElement('span');
+            spacer.dataset.level = '0';
+            spacer.setAttribute('aria-hidden', 'true');
+            fragment.append(spacer);
+            continue;
+        }
         const count = activityByDate.get(dateKey(date)) || 0;
         const cell = document.createElement('span');
         cell.dataset.level = String(getActivityLevel(count));
-        cell.title = `${count} public ${count === 1 ? 'activity' : 'activities'} on ${formatDate(date)}`;
+        const unit = count === 1 ? singularUnit : pluralUnit;
+        cell.title = `${count} ${unit} ${formatDate(date)}`;
         cell.setAttribute('aria-hidden', 'true');
         fragment.append(cell);
     }
     grid.replaceChildren(fragment);
 };
 
-const hydrateCuratedRepos = repos => {
+const hydrateCuratedBadges = repos => {
     const byName = new Map(repos.map(repo => [repo.name.toLowerCase(), repo]));
     document.querySelectorAll('.repo-live-badge[data-repo-meta]').forEach(badge => {
         const name = (badge.dataset.repoMeta || '').toLowerCase();
+        const fallbackLang = badge.dataset.fallbackLang || '';
         const match = byName.get(name);
-        if (!match) return;
+        const lang = match?.language || fallbackLang;
+        const stars = Number(match?.stargazers_count ?? 0);
         const parts = [];
-        if (match.language) parts.push(match.language);
-        parts.push(`★ ${match.stargazers_count ?? 0}`);
+        if (lang) parts.push(lang);
+        parts.push(`★ ${stars}`);
         badge.textContent = parts.join(' · ');
     });
 };
 
-const renderLiveRepos = repos => {
-    const block = document.querySelector('#live-repos-block');
-    const grid = document.querySelector('#live-repos-grid');
-    if (!block || !grid || !repos.length) return;
+const appendUncataloguedRepos = (repos, excludedSet, viewLabel) => {
+    const archiveList = document.querySelector('#repo-archive-list');
+    if (!archiveList) return;
 
-    const curatedNames = new Set(
-        [...document.querySelectorAll('.repo-card[data-repo]')].map(card => (card.dataset.repo || '').toLowerCase())
+    const existingNames = new Set(
+        [...document.querySelectorAll('[data-repo]')].map(el => (el.dataset.repo || '').toLowerCase())
     );
 
-    const recent = repos
-        .filter(repo => !repo.fork && !curatedNames.has(repo.name.toLowerCase()))
-        .slice(0, 4);
-
-    if (!recent.length) return;
-
-    const fragment = document.createDocumentFragment();
-    recent.forEach(repo => {
-        const card = document.createElement('a');
-        card.className = 'card live-repo-item';
-        card.href = repo.html_url;
-        card.target = '_blank';
-        card.rel = 'noopener noreferrer';
-
-        const top = document.createElement('div');
-        const title = document.createElement('h4');
-        title.textContent = repo.name;
-        const desc = document.createElement('p');
-        desc.textContent = repo.description || 'Public GitHub repository.';
-        top.append(title, desc);
-
-        const meta = document.createElement('div');
-        meta.className = 'live-repo-meta';
-        const lang = document.createElement('span');
-        lang.textContent = repo.language || 'Code';
-        const stars = document.createElement('span');
-        stars.textContent = `★ ${repo.stargazers_count ?? 0}`;
-        meta.append(lang, stars);
-
-        card.append(top, meta);
-        fragment.append(card);
+    const extras = repos.filter(repo => {
+        if (!repo?.name || repo.fork) return false;
+        const lower = repo.name.toLowerCase();
+        return !excludedSet.has(lower) && !existingNames.has(lower);
     });
 
-    grid.replaceChildren(fragment);
-    block.hidden = false;
+    extras.forEach(repo => {
+        const row = document.createElement('article');
+        row.className = 'repo-row';
+        row.dataset.repo = repo.name;
+        row.dataset.category = '';
+
+        const main = document.createElement('div');
+        main.className = 'repo-row-main';
+        const heading = document.createElement('div');
+        heading.className = 'repo-row-heading';
+        const title = document.createElement('h4');
+        title.className = 'repo-row-name';
+        title.textContent = repo.name;
+        heading.append(title);
+        main.append(heading);
+
+        const cleanDesc = (repo.description || '').trim();
+        if (cleanDesc) {
+            const desc = document.createElement('p');
+            desc.className = 'repo-row-desc';
+            desc.textContent = cleanDesc;
+            main.append(desc);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'repo-row-meta';
+        const badge = document.createElement('span');
+        badge.className = 'repo-live-badge';
+        const parts = [];
+        if (repo.language) parts.push(repo.language);
+        parts.push(`★ ${Number(repo.stargazers_count ?? 0)}`);
+        badge.textContent = parts.join(' · ');
+
+        const link = document.createElement('a');
+        link.className = 'mono-meta repo-row-link';
+        link.href = repo.html_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = viewLabel;
+
+        meta.append(badge, link);
+        row.append(main, meta);
+        archiveList.append(row);
+    });
 };
 
 export function initLiveGithub() {
@@ -110,46 +137,58 @@ export function initLiveGithub() {
     const grid = panel.querySelector('#github-contribution-grid');
     const reposStat = document.querySelector('#gh-stat-repos');
     const followersStat = document.querySelector('#gh-stat-followers');
-    const followingStat = document.querySelector('#gh-stat-following');
+    const eventsStat = document.querySelector('#gh-stat-events');
     if (!username || !status || !grid) return;
+
+    const connectingText = panel.dataset.connecting || '';
+    const syncedPrefix = panel.dataset.syncedPrefix || '';
+    const unavailableText = panel.dataset.unavailable || '';
+    const singularUnit = panel.dataset.unitSingular || '';
+    const pluralUnit = panel.dataset.unitPlural || '';
+    const viewLabel = panel.dataset.viewLabel || '';
+
+    const rawExclude = window.portfolioData?.site?.githubExclude || [];
+    const excludedSet = new Set(rawExclude.map(name => String(name).toLowerCase()));
+
+    renderTwelveWeekStrip(grid, [], singularUnit, pluralUnit);
+    hydrateCuratedBadges([]);
 
     const headers = { Accept: 'application/vnd.github+json' };
     const encodedUser = encodeURIComponent(username);
 
     const update = async () => {
-        status.textContent = 'Connecting to GitHub…';
+        status.textContent = connectingText;
         try {
             const [eventsRes, userRes, reposRes] = await Promise.all([
                 fetch(`https://api.github.com/users/${encodedUser}/events/public?per_page=100`, { headers, cache: 'no-store' }),
                 fetch(`https://api.github.com/users/${encodedUser}`, { headers, cache: 'no-store' }),
-                fetch(`https://api.github.com/users/${encodedUser}/repos?sort=updated&per_page=12`, { headers, cache: 'no-store' })
+                fetch(`https://api.github.com/users/${encodedUser}/repos?sort=updated&per_page=30`, { headers, cache: 'no-store' })
             ]);
 
             if (userRes.ok) {
                 const profile = await userRes.json();
                 if (reposStat && Number.isFinite(profile.public_repos)) reposStat.textContent = String(profile.public_repos);
                 if (followersStat && Number.isFinite(profile.followers)) followersStat.textContent = String(profile.followers);
-                if (followingStat && Number.isFinite(profile.following)) followingStat.textContent = String(profile.following);
             }
 
             if (reposRes.ok) {
                 const repos = await reposRes.json();
                 if (Array.isArray(repos)) {
-                    hydrateCuratedRepos(repos);
-                    renderLiveRepos(repos);
+                    const cleanRepos = repos.filter(repo => !repo.fork && !excludedSet.has((repo.name || '').toLowerCase()));
+                    hydrateCuratedBadges(cleanRepos);
+                    appendUncataloguedRepos(cleanRepos, excludedSet, viewLabel);
                 }
             }
 
-            if (!eventsRes.ok) throw new Error(`GitHub returned HTTP ${eventsRes.status}.`);
+            if (!eventsRes.ok) throw new Error(`HTTP ${eventsRes.status}`);
             const events = await eventsRes.json();
-            if (!Array.isArray(events)) throw new Error('Unexpected GitHub activity response.');
+            if (!Array.isArray(events)) throw new Error('Invalid payload');
 
-            renderContributions(grid, events);
-            status.textContent = `Latest public activity · synced ${new Date().toLocaleTimeString()}`;
-        } catch (error) {
-            console.warn('GitHub live telemetry unavailable:', error);
-            renderContributions(grid, []);
-            status.textContent = `GitHub live sync unavailable (${error.message})`;
+            if (eventsStat) eventsStat.textContent = String(events.length);
+            renderTwelveWeekStrip(grid, events, singularUnit, pluralUnit);
+            status.textContent = `${syncedPrefix} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        } catch {
+            status.textContent = unavailableText;
         }
     };
 

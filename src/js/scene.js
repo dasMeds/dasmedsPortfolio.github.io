@@ -3,42 +3,44 @@ import * as THREE from 'three';
 export function initScene() {
     if (!window.WebGLRenderingContext) return;
 
+    const hero = document.querySelector('#home');
+    const slot = document.querySelector('#hero-orb-slot') || hero || document.body;
+
     const canvas = document.createElement('canvas');
     canvas.className = 'story-canvas';
     canvas.setAttribute('aria-hidden', 'true');
-    document.body.prepend(canvas);
+    slot.prepend(canvas);
 
     let renderer;
     try {
         renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    } catch (error) {
+    } catch {
         canvas.remove();
-        console.warn('Ambient 3D canvas unavailable in this browser.', error);
         return;
     }
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40);
     camera.position.z = 9;
 
     const orb = new THREE.Group();
     scene.add(orb);
 
     const sculpture = new THREE.Group();
-    sculpture.scale.setScalar(1.38);
+    sculpture.scale.setScalar(1.32);
     orb.add(sculpture);
 
     const outer = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(2.15, 2),
+        new THREE.IcosahedronGeometry(2.1, 2),
         new THREE.MeshBasicMaterial({
             color: 0xf4f4f6,
             wireframe: true,
             transparent: true,
-            opacity: 0.22
+            opacity: 0.24
         })
     );
     const inner = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(1.35, 1),
+        new THREE.IcosahedronGeometry(1.3, 1),
         new THREE.MeshBasicMaterial({
             color: 0xc6f94e,
             wireframe: true,
@@ -53,70 +55,77 @@ export function initScene() {
     const targetPointer = new THREE.Vector2();
     const currentPointer = new THREE.Vector2();
 
-    let scrollProgress = 0;
-    let targetScale = 1;
+    let heroInView = true;
     let frameId = 0;
     let running = false;
     let lastTime = performance.now();
+
+    const positionOrbBase = () => {
+        const viewHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const viewWidth = viewHeight * camera.aspect;
+        return {
+            x: camera.aspect > 1 ? viewWidth * 0.2 : viewWidth * 0.08,
+            y: viewHeight * 0.02
+        };
+    };
 
     const updateThemeColors = () => {
         const styles = getComputedStyle(document.documentElement);
         const primary = styles.getPropertyValue('--orb-primary').trim() || '#F4F4F6';
         const secondary = styles.getPropertyValue('--orb-secondary').trim() || '#C6F94E';
-        const primaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-primary-opacity')) || 0.22;
+        const primaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-primary-opacity')) || 0.24;
         const secondaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-secondary-opacity')) || 0.16;
 
         outer.material.color.set(primary);
         outer.material.opacity = primaryOpacity;
         inner.material.color.set(secondary);
         inner.material.opacity = secondaryOpacity;
-        if (reducedMotion) renderer.render(scene, camera);
+        if (reducedMotion || !running) renderer.render(scene, camera);
     };
 
     const resize = () => {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+        const bounds = slot.getBoundingClientRect();
+        const width = Math.max(Math.round(bounds.width || window.innerWidth), 1);
+        const height = Math.max(Math.round(bounds.height || window.innerHeight), 1);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(width, height, false);
-        camera.aspect = width / Math.max(height, 1);
+        camera.aspect = width / height;
         camera.updateProjectionMatrix();
-        if (reducedMotion) renderer.render(scene, camera);
+        const base = positionOrbBase();
+        orb.position.set(base.x, base.y, 0);
+        if (reducedMotion || !running) renderer.render(scene, camera);
     };
 
-    const updateScrollPosition = () => {
-        const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-        scrollProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    const updateHeroScrollFade = () => {
+        if (!hero) return;
+        const heroHeight = Math.max(hero.offsetHeight, 1);
+        const fadeDistance = heroHeight * 0.65;
+        const opacity = Math.max(0, Math.min(1, 1 - window.scrollY / fadeDistance));
+        canvas.style.opacity = opacity.toFixed(3);
     };
 
     const renderFrame = now => {
         frameId = 0;
-        if (!running || document.hidden) return;
+        if (!running || document.hidden || !heroInView) return;
 
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
 
         currentPointer.lerp(targetPointer, 0.04);
-        sculpture.rotation.y += dt * 0.14;
-        sculpture.rotation.z += dt * 0.08;
-        sculpture.rotation.x += (currentPointer.y * 0.14 - sculpture.rotation.x) * 0.03;
+        sculpture.rotation.y += dt * 0.13;
+        sculpture.rotation.z += dt * 0.07;
+        sculpture.rotation.x += (currentPointer.y * 0.12 - sculpture.rotation.x) * 0.03;
 
-        const viewHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-        const viewWidth = viewHeight * camera.aspect;
-        const targetX = Math.sin(scrollProgress * Math.PI * 2) * viewWidth * 0.14 + currentPointer.x * 0.22;
-        const targetY = (0.08 - scrollProgress * 0.28) * viewHeight;
-
-        orb.position.x += (targetX - orb.position.x) * 0.06;
-        orb.position.y += (targetY - orb.position.y) * 0.06;
-
-        const nextScale = orb.scale.x + (targetScale - orb.scale.x) * 0.05;
-        orb.scale.setScalar(nextScale);
+        const base = positionOrbBase();
+        orb.position.x += (base.x + currentPointer.x * 0.18 - orb.position.x) * 0.05;
+        orb.position.y += (base.y + currentPointer.y * 0.12 - orb.position.y) * 0.05;
 
         renderer.render(scene, camera);
         frameId = window.requestAnimationFrame(renderFrame);
     };
 
     const start = () => {
-        if (reducedMotion || document.hidden || running) return;
+        if (reducedMotion || document.hidden || !heroInView || running) return;
         running = true;
         lastTime = performance.now();
         frameId = window.requestAnimationFrame(renderFrame);
@@ -128,20 +137,25 @@ export function initScene() {
         frameId = 0;
     };
 
+    if ('IntersectionObserver' in window && hero) {
+        const heroObserver = new IntersectionObserver(entries => {
+            heroInView = Boolean(entries[0]?.isIntersecting);
+            if (heroInView) start();
+            else stop();
+        }, { threshold: 0 });
+        heroObserver.observe(hero);
+    }
+
     if (!reducedMotion) {
         window.addEventListener('pointermove', event => {
-            if (event.pointerType !== 'mouse') return;
+            if (event.pointerType !== 'mouse' || !heroInView) return;
             targetPointer.set(
                 (event.clientX / window.innerWidth) * 2 - 1,
                 1 - (event.clientY / window.innerHeight) * 2
             );
         }, { passive: true });
 
-        window.addEventListener('scroll', updateScrollPosition, { passive: true });
-        window.addEventListener('portfolio:section-change', event => {
-            const id = event.detail?.id;
-            targetScale = id === 'posters' || id === 'videos' ? 1.12 : 1.0;
-        });
+        window.addEventListener('scroll', updateHeroScrollFade, { passive: true });
     }
 
     window.addEventListener('resize', resize, { passive: true });
@@ -163,11 +177,7 @@ export function initScene() {
 
     resize();
     updateThemeColors();
-    updateScrollPosition();
-    if (reducedMotion) {
-        orb.position.set(0.5, 0.2, 0);
-        renderer.render(scene, camera);
-    } else {
-        start();
-    }
+    updateHeroScrollFade();
+    renderer.render(scene, camera);
+    if (!reducedMotion) start();
 }

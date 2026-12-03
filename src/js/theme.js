@@ -5,6 +5,10 @@ export function initTheme() {
     if (!toggle) return;
 
     const label = toggle.querySelector('.theme-toggle-label');
+    const lightText = toggle.dataset.labelLight || '';
+    const darkText = toggle.dataset.labelDark || '';
+    const ariaToLight = toggle.dataset.ariaLight || '';
+    const ariaToDark = toggle.dataset.ariaDark || '';
 
     const applyTheme = (theme, persist = false) => {
         const isLight = theme === 'light';
@@ -12,14 +16,14 @@ export function initTheme() {
         document.documentElement.dataset.theme = resolved;
         document.documentElement.style.colorScheme = resolved;
         toggle.setAttribute('aria-pressed', String(isLight));
-        toggle.setAttribute('aria-label', `Switch to ${isLight ? 'dark' : 'light'} theme`);
-        if (label) label.textContent = isLight ? 'Dark' : 'Light';
+        toggle.setAttribute('aria-label', isLight ? ariaToDark : ariaToLight);
+        if (label) label.textContent = isLight ? darkText : lightText;
 
         if (persist) {
             try {
                 window.localStorage.setItem(THEME_STORAGE_KEY, resolved);
-            } catch (error) {
-                console.warn('Theme preference could not be persisted.', error);
+            } catch {
+                // Storage unavailable in private mode; continue in-memory
             }
         }
 

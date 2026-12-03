@@ -1,4 +1,5 @@
 export function initVideoTimeline() {
+    const videoSuite = document.querySelector('.video-suite');
     const player = document.querySelector('#timeline-player');
     const clips = [...document.querySelectorAll('.timeline-clip')];
     const title = document.querySelector('#timeline-title');
@@ -6,7 +7,6 @@ export function initVideoTimeline() {
     const timecode = document.querySelector('.editor-timecode');
     const track = document.querySelector('#timeline-track');
     const playhead = document.querySelector('#timeline-playhead');
-    const videoSuite = document.querySelector('.video-suite');
     const videoStage = document.querySelector('.video-stage');
     const playToggle = document.querySelector('#player-play-toggle');
     const muteToggle = document.querySelector('#player-mute-toggle');
@@ -15,9 +15,18 @@ export function initVideoTimeline() {
     const durationLabel = document.querySelector('#video-duration');
     const softwareLabel = document.querySelector('.video-software');
 
-    if (!player || !clips.length || !title) return;
+    if (!videoSuite || !player || !clips.length || !title) return;
 
-    let activeIndex = 0;
+    const labelPlay = videoSuite.dataset.labelPlay || '';
+    const labelPause = videoSuite.dataset.labelPause || '';
+    const labelMuted = videoSuite.dataset.labelMuted || '';
+    const labelUnmuted = videoSuite.dataset.labelUnmuted || '';
+    const labelReady = videoSuite.dataset.labelReady || '';
+    const labelFeatured = videoSuite.dataset.labelFeatured || '';
+    const labelClip = videoSuite.dataset.labelClip || '';
+    const labelUnavailable = videoSuite.dataset.labelUnavailable || '';
+
+    let activeIndex = Math.max(0, clips.findIndex(clip => clip.classList.contains('is-active')));
     let activePointerId = null;
 
     const formatTime = seconds => {
@@ -32,7 +41,6 @@ export function initVideoTimeline() {
         const pct = Math.max(0, Math.min(100, (player.currentTime / player.duration) * 100));
         playhead.style.width = `${pct.toFixed(2)}%`;
         track.setAttribute('aria-valuenow', String(Math.round(pct)));
-        track.setAttribute('aria-valuetext', `${Math.floor(player.currentTime)} seconds`);
     };
 
     const seekAt = clientX => {
@@ -47,20 +55,18 @@ export function initVideoTimeline() {
     const updatePlaybackControls = () => {
         const playing = !player.paused;
         if (playToggle) {
-            playToggle.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
             playToggle.setAttribute('aria-pressed', String(playing));
             const label = playToggle.querySelector('span');
-            if (label) label.textContent = playing ? 'Pause' : 'Play';
+            if (label) label.textContent = playing ? labelPause : labelPlay;
         }
         if (tapToPlay) tapToPlay.hidden = playing;
     };
 
     const updateMuteControl = () => {
         if (!muteToggle) return;
-        muteToggle.setAttribute('aria-label', player.muted ? 'Unmute video' : 'Mute video');
         muteToggle.setAttribute('aria-pressed', String(player.muted));
         const label = muteToggle.querySelector('span');
-        if (label) label.textContent = player.muted ? 'Muted' : 'Sound on';
+        if (label) label.textContent = player.muted ? labelMuted : labelUnmuted;
     };
 
     const switchClip = (clip, shouldPlay = true) => {
@@ -71,7 +77,7 @@ export function initVideoTimeline() {
         const poster = clip.dataset.poster;
         if (!src || !poster) return;
 
-        const isDemoreel = index === 0;
+        const isFeatured = clip.dataset.featured === '1';
         activeIndex = index;
 
         clips.forEach((btn, idx) => {
@@ -80,16 +86,15 @@ export function initVideoTimeline() {
             btn.setAttribute('aria-pressed', String(active));
         });
 
-        title.textContent = clip.dataset.title || 'Untitled';
+        title.textContent = clip.dataset.title || '';
+        player.setAttribute('aria-label', clip.dataset.title || '');
         if (softwareLabel) softwareLabel.textContent = clip.dataset.software || '';
         if (durationLabel) durationLabel.textContent = '--:--';
-        if (status) status.textContent = `SOURCE / ${String(index + 1).padStart(2, '0')} — ${isDemoreel ? 'REEL' : 'EDIT'}`;
+        if (status) {
+            status.textContent = `${String(index + 1).padStart(2, '0')} · ${isFeatured ? labelFeatured : labelClip}`;
+        }
 
         player.poster = poster;
-        player.loop = isDemoreel;
-        player.muted = isDemoreel;
-        updateMuteControl();
-
         if (!player.currentSrc.endsWith(src)) {
             player.pause();
             player.src = src;
@@ -98,10 +103,8 @@ export function initVideoTimeline() {
         }
 
         if (shouldPlay) {
-            player.play()?.catch(error => {
-                if (error.name !== 'AbortError' && tapToPlay) {
-                    tapToPlay.hidden = false;
-                }
+            player.play()?.catch(() => {
+                if (tapToPlay) tapToPlay.hidden = false;
             });
         }
     };
@@ -136,7 +139,7 @@ export function initVideoTimeline() {
         }
     });
 
-    videoSuite?.addEventListener('click', event => {
+    videoSuite.addEventListener('click', event => {
         const target = event.target instanceof Element ? event.target : null;
         const clip = target?.closest('.timeline-clip');
         if (clip) {
@@ -190,13 +193,10 @@ export function initVideoTimeline() {
         updateProgress();
     });
     player.addEventListener('error', () => {
-        if (status) status.textContent = 'SOURCE / UNAVAILABLE';
+        if (status) status.textContent = labelUnavailable;
     });
 
-    player.play()?.catch(() => {
-        if (tapToPlay) tapToPlay.hidden = false;
-        if (status) status.textContent = 'SOURCE / READY';
-    });
+    if (status) status.textContent = `${String(activeIndex + 1).padStart(2, '0')} · ${labelReady}`;
     updatePlaybackControls();
     updateMuteControl();
 }

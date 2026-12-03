@@ -28,8 +28,17 @@ const sections = {
     },
     repositories: {
         label: 'Repositories',
-        fields: [['name', 'GitHub repository name'], ['callSign', 'Display name'], ['objective', 'Description'], ['technologies', 'Technologies (comma separated)', 'list']],
-        create: () => ({ name: '', callSign: '', objective: '', technologies: [] })
+        fields: [
+            ['name', 'GitHub repository name'],
+            ['callSign', 'Display subtitle'],
+            ['objective', 'Description'],
+            ['technologies', 'Technologies (comma separated)', 'list'],
+            ['category', 'Category (Systems, Web, Desktop)'],
+            ['liveUrl', 'Live demo URL (HTTPS)'],
+            ['year', 'Year'],
+            ['featured', 'Featured on top bento grid', 'boolean']
+        ],
+        create: () => ({ name: '', callSign: '', objective: '', technologies: [], category: 'Web', liveUrl: '', year: String(new Date().getFullYear()), featured: false })
     },
     videos: {
         label: 'Videos',
@@ -131,9 +140,11 @@ const updateRecord = (field, value, type) => {
     const record = portfolio[currentSection][currentIndex];
     if (type === 'list') {
         record[field] = value.split(',').map(item => item.trim()).filter(Boolean);
+    } else if (type === 'boolean') {
+        record[field] = Boolean(value);
     } else if (type === 'number') {
         record[field] = value === '' ? '' : Number(value);
-    } else if (value === '' && ['verifyUrl', 'document', 'note', 'tools', 'intent', 'class'].includes(field)) {
+    } else if (value === '' && ['verifyUrl', 'document', 'note', 'tools', 'intent', 'class', 'category', 'liveUrl', 'year'].includes(field)) {
         delete record[field];
     } else {
         record[field] = value;
@@ -172,6 +183,15 @@ const renderEditor = () => {
         wrapper.className = 'admin-field';
         const caption = document.createElement('span');
         caption.textContent = label;
+        if (type === 'boolean') {
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = Boolean(record[field]);
+            checkbox.addEventListener('change', () => updateRecord(field, checkbox.checked, type));
+            wrapper.append(caption, checkbox);
+            editor.append(wrapper);
+            return;
+        }
         const input = type === 'list' || field === 'objective' || field === 'intent' || field === 'note'
             ? document.createElement('textarea')
             : document.createElement('input');
