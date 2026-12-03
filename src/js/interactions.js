@@ -29,33 +29,85 @@ function initFxToggle() {
     });
 }
 
-function initCameraReticle() {
-    const reticle = document.querySelector('#camera-reticle');
-    const coords = document.querySelector('#reticle-coords');
+function initLeakParallax() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!reticle || reducedMotion || !finePointer) return;
-
-    const moveX = gsap.quickTo(reticle, 'x', { duration: 0.14, ease: 'power3.out' });
-    const moveY = gsap.quickTo(reticle, 'y', { duration: 0.14, ease: 'power3.out' });
-    const lockSelector = '.card, .poster-card, .btn, .cert-featured-card';
+    if (reducedMotion || !finePointer) return;
 
     window.addEventListener('pointermove', event => {
         if (event.pointerType !== 'mouse') return;
-        const target = event.target instanceof Element ? event.target : null;
-        const hideOnInput = Boolean(target?.closest('input, textarea, video'));
-        reticle.classList.toggle('is-visible', !hideOnInput);
-        reticle.classList.toggle('is-locked', Boolean(target?.closest(lockSelector)));
-        moveX(event.clientX - 15);
-        moveY(event.clientY - 15);
-        if (coords) {
-            coords.textContent = `${String(Math.round(event.clientX)).padStart(4, '0')}:${String(Math.round(event.clientY)).padStart(4, '0')}`;
-        }
         const leakX = ((event.clientX / window.innerWidth - 0.5) * 4).toFixed(2);
         const leakY = ((event.clientY / window.innerHeight - 0.5) * 6).toFixed(2);
         document.documentElement.style.setProperty('--leak-x', `${leakX}%`);
         document.documentElement.style.setProperty('--leak-y', `${leakY}%`);
     }, { passive: true });
+}
+
+function initTvHardware() {
+    const rotaryKnob = document.querySelector('#tv-rotary-knob');
+    const degaussBtn = document.querySelector('#tv-degauss-btn');
+    const powerBtn = document.querySelector('#tv-power-btn');
+    const powerScreen = document.querySelector('#tv-power-screen');
+    const powerWake = document.querySelector('#tv-power-wake');
+    const channelIds = ['home', 'github-projects', 'about', 'experience', 'posters', 'certifications', 'contact'];
+
+    const tuneToIndex = idx => {
+        const targetId = channelIds[(idx + channelIds.length) % channelIds.length];
+        const section = document.getElementById(targetId);
+        if (!section) return;
+        triggerStaticBurst(180);
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const triggerDegauss = () => {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) return;
+        triggerStaticBurst(260);
+        document.body.classList.remove('is-degaussing');
+        void document.body.offsetWidth;
+        document.body.classList.add('is-degaussing');
+        window.setTimeout(() => document.body.classList.remove('is-degaussing'), 640);
+    };
+
+    const togglePower = forceOff => {
+        if (!powerScreen || !powerBtn) return;
+        const nextOff = typeof forceOff === 'boolean' ? forceOff : !powerScreen.classList.contains('is-off');
+        powerScreen.classList.toggle('is-off', nextOff);
+        powerScreen.setAttribute('aria-hidden', String(!nextOff));
+        powerBtn.setAttribute('aria-pressed', String(!nextOff));
+        if (!nextOff) {
+            triggerStaticBurst(240);
+        }
+    };
+
+    rotaryKnob?.addEventListener('click', () => {
+        const activeLink = document.querySelector('.nav-link.is-active[data-channel-index]');
+        const currentIdx = Number(activeLink?.dataset.channelIndex || 0);
+        tuneToIndex(currentIdx + 1);
+    });
+
+    degaussBtn?.addEventListener('click', triggerDegauss);
+    powerBtn?.addEventListener('click', () => togglePower());
+    powerWake?.addEventListener('click', () => togglePower(false));
+
+    document.addEventListener('keydown', event => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target?.closest('input, textarea, select, [contenteditable]')) return;
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+        if (event.key >= '1' && event.key <= '7') {
+            tuneToIndex(Number(event.key) - 1);
+            return;
+        }
+        const key = event.key.toLowerCase();
+        if (key === 'd') {
+            triggerDegauss();
+        } else if (key === 'p') {
+            togglePower();
+        } else if (key === 'm') {
+            document.querySelector('#tv-deck-toggle')?.click();
+        }
+    });
 }
 
 function initLightbox() {
@@ -394,7 +446,8 @@ export function initInteractions() {
         }
     });
     initFxToggle();
-    initCameraReticle();
+    initLeakParallax();
+    initTvHardware();
     initLightbox();
     initMobileDrawer();
     initMagneticButtons();

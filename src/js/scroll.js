@@ -39,8 +39,12 @@ export function initScroll() {
     const navLinks = [...document.querySelectorAll('.nav-link[data-nav-section]')];
     const sections = [...document.querySelectorAll('main section[id]')];
     const hudChannel = document.querySelector('#hud-channel');
-    const hudChannelBottom = document.querySelector('#hud-channel-bottom');
+    const osdBanner = document.querySelector('#tv-osd-banner');
+    const osdChannel = document.querySelector('#tv-osd-ch');
+    const knobCap = document.querySelector('#tv-rotary-knob .tv-knob-cap');
     const channelsMap = window.portfolioData?.site?.hud?.channels || {};
+    const channelOrder = ['home', 'github-projects', 'about', 'experience', 'posters', 'certifications', 'contact'];
+    let osdTimer = 0;
 
     if (sections.length && 'IntersectionObserver' in window) {
         let activeId = 'home';
@@ -66,6 +70,11 @@ export function initScroll() {
                 link.classList.toggle('is-active', link.dataset.navSection === id);
             });
 
+            const chIdx = Math.max(0, channelOrder.indexOf(id));
+            if (knobCap) {
+                knobCap.style.transform = `rotate(${chIdx * 45}deg)`;
+            }
+
             const label = channelsMap[id];
             if (label) {
                 triggerStaticBurst(150);
@@ -74,7 +83,12 @@ export function initScroll() {
                     hudChannel.classList.add('is-snapping');
                     window.setTimeout(() => hudChannel.classList.remove('is-snapping'), 160);
                 }
-                if (hudChannelBottom) hudChannelBottom.textContent = label;
+                if (osdBanner && osdChannel) {
+                    osdChannel.textContent = label;
+                    osdBanner.classList.add('is-visible');
+                    window.clearTimeout(osdTimer);
+                    osdTimer = window.setTimeout(() => osdBanner.classList.remove('is-visible'), 1600);
+                }
             }
 
             window.dispatchEvent(new CustomEvent('portfolio:section-change', {

@@ -143,9 +143,12 @@ export function initScene() {
         lastTime = now;
 
         currentPointer.lerp(targetPointer, 0.04);
-        sculpture.rotation.y += dt * 0.13;
-        sculpture.rotation.z += dt * 0.07;
+        const audioEnergy = Number(window.__crtAudioEnergy || 0);
+        const spinBoost = 1 + audioEnergy * 1.4;
+        sculpture.rotation.y += dt * 0.13 * spinBoost;
+        sculpture.rotation.z += dt * 0.07 * spinBoost;
         sculpture.rotation.x += (currentPointer.y * 0.12 - sculpture.rotation.x) * 0.03;
+        inner.scale.setScalar(1 + audioEnergy * 0.07);
         reticleRing.rotation.z -= dt * 0.18;
         dustPoints.rotation.y += dt * 0.025;
 

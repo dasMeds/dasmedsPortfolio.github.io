@@ -10,6 +10,7 @@ import { initPosterBento } from './posters.js';
 import { initVideoTimeline } from './timeline.js';
 import { initCertificateLedger } from './certificates.js';
 import { initInteractions } from './interactions.js';
+import { initVcrPlayer } from './vcr-player.js';
 
 initTheme();
 initScroll();
@@ -23,3 +24,4 @@ initPosterBento();
 initVideoTimeline();
 initCertificateLedger();
 initInteractions();
+initVcrPlayer();

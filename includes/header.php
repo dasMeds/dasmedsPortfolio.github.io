@@ -77,10 +77,15 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
     <div class="crt-boot-beam"></div>
     <span class="crt-boot-label"><?= e($site['hud']['bootLine'] ?? '') ?></span>
 </div>
-<div class="camera-reticle" id="camera-reticle" aria-hidden="true">
-    <span class="reticle-corner reticle-tl"></span>
-    <span class="reticle-corner reticle-tr"></span>
-    <span class="reticle-corner reticle-bl"></span>
-    <span class="reticle-corner reticle-br"></span>
-    <span class="reticle-coords" id="reticle-coords"></span>
+<div class="tv-degauss-flash" id="tv-degauss-flash" aria-hidden="true"></div>
+<div class="tv-power-screen" id="tv-power-screen" aria-hidden="true">
+    <div class="tv-power-beam"></div>
+    <button type="button" class="tv-power-wake" id="tv-power-wake">
+        <span class="tv-power-led"></span>
+        <span><?= e($site['hud']['pwrLabel'] ?? 'PWR') ?> // PRESS TO WAKE CRT</span>
+    </button>
+</div>
+<div class="tv-osd-banner" id="tv-osd-banner" aria-live="polite" aria-atomic="true">
+    <span class="tv-osd-ch" id="tv-osd-ch"><?= e($site['hud']['channels']['home'] ?? 'CH-01 // SIGNAL') ?></span>
+    <span class="tv-osd-meta"><?= e($site['hud']['stereoLabel'] ?? 'STEREO // CRT') ?></span>
 </div>
