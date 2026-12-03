@@ -114,6 +114,29 @@ function initTvHardware() {
     powerBtn?.addEventListener('click', () => togglePower());
     powerWake?.addEventListener('click', () => togglePower(false));
 
+    const bwBtn = document.querySelector('#tv-bw-btn');
+    bwBtn?.addEventListener('click', () => {
+        const nextBw = document.documentElement.dataset.bw !== 'on';
+        document.documentElement.dataset.bw = nextBw ? 'on' : 'off';
+        bwBtn.setAttribute('aria-checked', String(nextBw));
+        const span = bwBtn.querySelector('span');
+        if (span) span.textContent = nextBw ? 'B&W: ON' : 'B&W: OFF';
+        triggerStaticBurst(120);
+    });
+
+    const tcEl = document.querySelector('#scroll-status-timecode');
+    if (tcEl) {
+        let elapsed = 0;
+        const pad2 = n => String(Math.floor(n)).padStart(2, '0');
+        window.setInterval(() => {
+            elapsed += 1;
+            const h = pad2(elapsed / 3600);
+            const m = pad2((elapsed % 3600) / 60);
+            const s = pad2(elapsed % 60);
+            tcEl.textContent = `${h}:${m}:${s} · SRC:PC`;
+        }, 1000);
+    }
+
     document.addEventListener('keydown', event => {
         const target = event.target instanceof Element ? event.target : null;
         if (target?.closest('input, textarea, select, [contenteditable]')) return;

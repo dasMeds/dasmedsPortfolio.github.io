@@ -36,6 +36,20 @@ export function initScroll() {
         }, { once: true });
     }
 
+    const scrollBlocks = [...document.querySelectorAll('#scroll-status-blocks .scroll-block')];
+    if (scrollBlocks.length) {
+        const updateScrollBlocks = () => {
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+            const litCount = Math.max(1, Math.min(scrollBlocks.length, Math.ceil(ratio * scrollBlocks.length)));
+            scrollBlocks.forEach((block, idx) => {
+                block.classList.toggle('is-lit', idx < litCount);
+            });
+        };
+        window.addEventListener('scroll', updateScrollBlocks, { passive: true });
+        updateScrollBlocks();
+    }
+
     const navLinks = [...document.querySelectorAll('.nav-link[data-nav-section]')];
     const sections = [...document.querySelectorAll('main section[id]')];
     const hudChannel = document.querySelector('#hud-channel');

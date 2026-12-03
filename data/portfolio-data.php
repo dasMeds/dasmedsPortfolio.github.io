@@ -583,7 +583,7 @@ return [
                 'artist' => 'IV of Spades',
                 'album' => 'Andalucia (2025)',
                 'audioUrl' => '',
-                'youtubeId' => '',
+                'youtubeId' => 'xWfQa2zss80',
                 'externalUrl' => 'https://open.spotify.com/search/Konsensya%20IV%20of%20Spades',
             ],
             [
@@ -623,7 +623,7 @@ return [
                 'artist' => 'Twenty One Pilots',
                 'album' => 'Breach: Digital Remains',
                 'audioUrl' => '',
-                'youtubeId' => 'uGX0lSfWgWY',
+                'youtubeId' => 'm0BFZkPsoWY',
                 'externalUrl' => 'https://open.spotify.com/search/Drag%20Path%20Twenty%20One%20Pilots',
             ],
             [

@@ -81,6 +81,17 @@ $firstTrack = $tracks[0] ?? [];
                 </button>
 
                 <button
+                    class="tv-switch-btn tv-bw-btn"
+                    id="tv-bw-btn"
+                    type="button"
+                    role="switch"
+                    aria-checked="false"
+                    aria-label="Toggle black and white CRT broadcast mode"
+                >
+                    <span>B&amp;W: OFF</span>
+                </button>
+
+                <button
                     class="tv-switch-btn tv-degauss-btn"
                     id="tv-degauss-btn"
                     type="button"
@@ -171,6 +182,7 @@ $firstTrack = $tracks[0] ?? [];
             <button type="button" class="vcr-btn vcr-btn-play" id="vcr-play" aria-label="Play or pause" title="Play / Pause">▶</button>
             <button type="button" class="vcr-btn" id="vcr-next" aria-label="Next track" title="Next">▶▶</button>
             <button type="button" class="vcr-btn" id="vcr-shuffle" aria-label="Shuffle playlist" aria-pressed="false" title="Shuffle">SHF</button>
+            <button type="button" class="vcr-btn" id="vcr-vintage-eq" aria-label="Toggle vintage CRT sound filter" aria-pressed="true" title="Vintage CRT Speaker Filter">EQ: CRT</button>
             <span class="vcr-vol-osd" id="vcr-vol-osd" aria-hidden="true">VOL |||||-------</span>
             <input type="range" class="vcr-volume" id="vcr-volume" min="0" max="100" value="45" aria-label="Tape deck volume">
             <a

@@ -3386,6 +3386,162 @@ body.is-degaussing .tv-degauss-flash {
     }
 }
 
+:root[data-bw="on"] body {
+    filter: grayscale(1) contrast(1.08);
+}
+
+/* xr.noomoagency.com-style 14-Block Scroll Progress + arcmarumo.com Timecode */
+.scroll-status {
+    position: fixed;
+    right: max(1.65rem, env(safe-area-inset-right));
+    bottom: max(1.05rem, env(safe-area-inset-bottom));
+    z-index: calc(var(--z-hud) + 1);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.28rem;
+    pointer-events: none;
+}
+
+.scroll-status-label {
+    font-family: var(--font-osd);
+    font-size: 0.92rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--sand);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.scroll-status-blocks {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.scroll-block {
+    width: 7px;
+    height: 9px;
+    border-radius: 1px;
+    background: rgba(96, 96, 64, 0.38);
+    transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.scroll-block.is-lit {
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent-soft);
+}
+
+.section-title {
+    background-image: linear-gradient(90deg, var(--accent), var(--sand));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 3px;
+    padding-bottom: 0.18rem;
+}
+
+/* arcmarumo.com-style 3D Curved VHS Tape Arc Showcase */
+.vhs-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(320px, 46vh, 440px);
+    margin-bottom: 1.15rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: radial-gradient(ellipse at 50% 45%, rgba(25, 26, 29, 0.9), rgba(11, 11, 13, 0.95));
+    overflow: hidden;
+}
+
+.vhs-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.vhs-canvas:active {
+    cursor: grabbing;
+}
+
+.vhs-hud-top {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.9rem;
+    right: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.vhs-nav-btns {
+    display: flex;
+    gap: 0.35rem;
+    pointer-events: auto;
+}
+
+.vhs-caption {
+    position: absolute;
+    left: 0.9rem;
+    right: 0.9rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 6px;
+    background: rgba(11, 11, 13, 0.78);
+    border: 1px solid var(--border);
+    pointer-events: auto;
+}
+
+.vhs-caption-idx {
+    font-family: var(--font-osd);
+    font-size: 1rem;
+    color: var(--zzz-cyan);
+    letter-spacing: 0.08em;
+}
+
+.vhs-caption-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--text);
+    margin-top: 0.1rem;
+}
+
+.vhs-caption-desc {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    max-width: 62ch;
+}
+
+.vhs-shelf-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.poster-card.is-vhs-active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+@media (max-width: 768px) {
+    .scroll-status {
+        display: none;
+    }
+
+    .vhs-caption {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .vhs-shelf-strip {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* --------------------------------------------------------------------------
    15. Reduced Motion
    -------------------------------------------------------------------------- */

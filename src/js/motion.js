@@ -163,4 +163,40 @@ export function initMotion() {
             }
         });
     }
+
+    // xr.noomoagency.com-style Headline Highlight Wipe & Layered Depth Parallax
+    document.querySelectorAll('.section-title').forEach(title => {
+        gsap.fromTo(
+            title,
+            { backgroundSize: '0% 3px' },
+            {
+                backgroundSize: '100% 3px',
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: title,
+                    start: 'top 85%',
+                    end: 'top 45%',
+                    scrub: true
+                }
+            }
+        );
+    });
+
+    const portrait = document.querySelector('.vf-portrait');
+    if (portrait) {
+        gsap.fromTo(
+            portrait,
+            { y: 24 },
+            {
+                y: -24,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '#about',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true
+                }
+            }
+        );
+    }
 }

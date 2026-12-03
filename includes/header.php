@@ -52,6 +52,12 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
 <div class="crt-scanlines" aria-hidden="true"></div>
 <div class="crt-vignette" aria-hidden="true"></div>
 <svg class="crt-tube-mask" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+        <filter id="crt-bend">
+            <feTurbulence type="fractalNoise" baseFrequency="0.002 0.004" numOctaves="1" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </defs>
     <!-- Pure #000000 barrel-curved CRT television mask (no grey lip/sheen) -->
     <path
         class="crt-tube-casing"
@@ -59,6 +65,14 @@ $cssVersion = is_file($cssPath) ? (string) filemtime($cssPath) : '1';
         d="M0 0 H1000 V1000 H0 Z M74 26 C340 8 660 8 926 26 C970 30 984 52 989 112 C998 370 998 630 989 888 C984 948 970 970 926 974 C660 992 340 992 74 974 C30 970 16 948 11 888 C2 630 2 370 11 112 C16 52 30 30 74 26 Z"
     />
 </svg>
+<div class="scroll-status" id="scroll-status" aria-hidden="true">
+    <span class="scroll-status-label" id="scroll-status-timecode">00:00:00 · SRC:PC</span>
+    <div class="scroll-status-blocks" id="scroll-status-blocks">
+        <?php for ($i = 0; $i < 14; $i++): ?>
+        <span class="scroll-block<?= $i === 0 ? ' is-lit' : '' ?>"></span>
+        <?php endfor; ?>
+    </div>
+</div>
 <div class="crt-boot" id="crt-boot" aria-hidden="true">
     <div class="crt-boot-beam"></div>
     <span class="crt-boot-label"><?= e($site['hud']['bootLine'] ?? '') ?></span>
