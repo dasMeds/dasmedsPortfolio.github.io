@@ -9,6 +9,8 @@ export function initVcrPlayer() {
     const titleEl = deck.querySelector('#vcr-track-title');
     const artistEl = deck.querySelector('#vcr-track-artist');
     const counterEl = deck.querySelector('#vcr-track-counter');
+    const timecodeEl = deck.querySelector('#vcr-timecode');
+    const volOsdEl = deck.querySelector('#vcr-vol-osd');
     const externalEl = deck.querySelector('#vcr-external');
     const progressEl = deck.querySelector('#vcr-progress-fill');
     const playBtn = deck.querySelector('#vcr-play');
@@ -20,6 +22,7 @@ export function initVcrPlayer() {
     const queueDrawer = deck.querySelector('#vcr-queue-drawer');
     const closeBtn = deck.querySelector('#vcr-close');
     const queueItems = [...deck.querySelectorAll('.vcr-queue-item')];
+    const ytHost = deck.querySelector('#vcr-yt-host');
 
     let currentIndex = 0;
     let isPlaying = false;
@@ -28,12 +31,24 @@ export function initVcrPlayer() {
     const SIM_DURATION = 180;
     let tickTimer = 0;
     let audioEl = null;
+    let ytPlayer = null;
+    let ytApiPromise = null;
     let audioCtx = null;
     let synthGain = null;
     let synthOscA = null;
     let synthOscB = null;
 
-    const pad2 = n => String(n).padStart(2, '0');
+    const pad2 = n => String(Math.floor(n)).padStart(2, '0');
+    const fmtTime = sec => {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        return `${pad2(s / 60)}:${pad2(s % 60)}`;
+    };
+
+    const renderVolumeOsd = pct => {
+        if (!volOsdEl) return;
+        const filled = Math.round((Math.max(0, Math.min(100, pct)) / 100) * 12);
+        volOsdEl.textContent = `VOL ${'|'.repeat(filled)}${'-'.repeat(12 - filled)}`;
+    };
 
     const setOpen = open => {
         deck.dataset.open = open ? 'true' : 'false';
@@ -44,12 +59,35 @@ export function initVcrPlayer() {
         if (audioEl) {
             audioEl.pause();
         }
+        if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+            try {
+                ytPlayer.pauseVideo();
+            } catch {}
+        }
         if (synthGain && audioCtx) {
             synthGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
         }
         window.clearInterval(tickTimer);
         tickTimer = 0;
         window.__crtAudioEnergy = 0;
+    };
+
+    const ensureYouTubeApi = () => {
+        if (window.YT?.Player) return Promise.resolve(window.YT);
+        if (ytApiPromise) return ytApiPromise;
+        ytApiPromise = new Promise((resolve, reject) => {
+            const prevReady = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
+                if (typeof prevReady === 'function') prevReady();
+                resolve(window.YT);
+            };
+            const script = document.createElement('script');
+            script.src = 'https://www.youtube.com/iframe_api';
+            script.async = true;
+            script.onerror = () => reject(new Error('YouTube API unavailable'));
+            document.head.appendChild(script);
+        });
+        return ytApiPromise;
     };
 
     const startLoFiSynth = volume => {
@@ -93,6 +131,7 @@ export function initVcrPlayer() {
         if (titleEl) titleEl.textContent = track.title || '';
         if (artistEl) artistEl.textContent = [track.artist, track.album].filter(Boolean).join(' · ');
         if (counterEl) counterEl.textContent = `${pad2(currentIndex + 1)} / ${pad2(tracks.length)}`;
+        if (timecodeEl) timecodeEl.textContent = '00:00 / 00:00';
         if (externalEl && track.externalUrl) externalEl.href = track.externalUrl;
 
         queueItems.forEach((item, idx) => {
@@ -100,39 +139,6 @@ export function initVcrPlayer() {
         });
         if (progressEl) progressEl.style.width = '0%';
         simElapsed = 0;
-    };
-
-    const previewCache = new Map();
-
-    const resolveTrackAudioUrl = async (index, track) => {
-        if (track.audioUrl) return track.audioUrl;
-        const cacheKey = `dasmeds-preview:${track.title}:${track.artist}`;
-        if (previewCache.has(cacheKey)) return previewCache.get(cacheKey);
-        try {
-            const cached = window.sessionStorage.getItem(cacheKey);
-            if (cached !== null) {
-                previewCache.set(cacheKey, cached);
-                return cached;
-            }
-        } catch {}
-
-        try {
-            const cleanTitle = (track.title || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*~.*$/, '');
-            const cleanArtist = (track.artist || '').replace(/\s*\([^)]*\)/g, '');
-            const term = encodeURIComponent(`${cleanTitle} ${cleanArtist}`.trim());
-            const res = await fetch(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=1`);
-            if (!res.ok) return '';
-            const json = await res.json();
-            const url = json?.results?.[0]?.previewUrl || '';
-            previewCache.set(cacheKey, url);
-            try {
-                window.sessionStorage.setItem(cacheKey, url);
-            } catch {}
-            return url;
-        } catch {
-            previewCache.set(cacheKey, '');
-            return '';
-        }
     };
 
     const startPlayback = async () => {
@@ -144,34 +150,87 @@ export function initVcrPlayer() {
 
         const playIndex = currentIndex;
         const track = tracks[playIndex] || {};
-        const vol = Number(volumeInput?.value || 45) / 100;
-        const resolvedUrl = await resolveTrackAudioUrl(playIndex, track);
+        const volPct = Number(volumeInput?.value || 45);
+        const vol = volPct / 100;
 
-        if (!isPlaying || currentIndex !== playIndex) return;
-
-        if (resolvedUrl) {
+        // 1. Direct full-length HTML5 audio if configured
+        if (track.audioUrl) {
             if (!audioEl) {
                 audioEl = new Audio();
                 audioEl.crossOrigin = 'anonymous';
                 audioEl.addEventListener('ended', () => nextTrack());
                 audioEl.addEventListener('timeupdate', () => {
-                    if (progressEl && audioEl.duration) {
-                        progressEl.style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
+                    if (audioEl.duration) {
+                        if (progressEl) progressEl.style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
+                        if (timecodeEl) timecodeEl.textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(audioEl.duration)}`;
                     }
                     const t = performance.now() * 0.008;
                     window.__crtAudioEnergy = isPlaying ? (0.55 + Math.sin(t) * 0.28 + Math.cos(t * 1.7) * 0.17) : 0;
                 });
             }
-            audioEl.src = resolvedUrl;
+            audioEl.src = track.audioUrl;
             audioEl.volume = vol;
             try {
                 await audioEl.play();
                 return;
             } catch {
-                // Fall back to lo-fi synth if audio playback is blocked
+                // Fall through if blocked
             }
         }
 
+        // 2. Full-length YouTube IFrame Player API playback (0:00 -> exact end)
+        if (track.youtubeId && ytHost) {
+            try {
+                const YT = await ensureYouTubeApi();
+                if (!isPlaying || currentIndex !== playIndex) return;
+
+                if (!ytPlayer) {
+                    const mount = document.createElement('div');
+                    mount.id = 'vcr-yt-player';
+                    ytHost.appendChild(mount);
+                    await new Promise(resolve => {
+                        ytPlayer = new YT.Player(mount.id, {
+                            width: '1',
+                            height: '1',
+                            videoId: track.youtubeId,
+                            playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
+                            events: {
+                                onReady: event => {
+                                    event.target.setVolume(volPct);
+                                    event.target.playVideo();
+                                    resolve();
+                                },
+                                onStateChange: event => {
+                                    if (event.data === YT.PlayerState.ENDED && isPlaying) {
+                                        nextTrack();
+                                    }
+                                }
+                            }
+                        });
+                    });
+                } else {
+                    ytPlayer.setVolume(volPct);
+                    ytPlayer.loadVideoById(track.youtubeId);
+                }
+
+                tickTimer = window.setInterval(() => {
+                    if (!isPlaying || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+                    const cur = ytPlayer.getCurrentTime() || 0;
+                    const dur = ytPlayer.getDuration() || 0;
+                    if (dur > 0) {
+                        if (progressEl) progressEl.style.width = `${(cur / dur) * 100}%`;
+                        if (timecodeEl) timecodeEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+                    }
+                    const t = performance.now() * 0.008;
+                    window.__crtAudioEnergy = 0.55 + Math.sin(t) * 0.28 + Math.cos(t * 1.7) * 0.17;
+                }, 250);
+                return;
+            } catch {
+                // Fall back to lo-fi synth if YouTube API is unreachable (e.g., offline)
+            }
+        }
+
+        // 3. Offline / fallback Web Audio CRT lo-fi synth
         startLoFiSynth(vol);
         tickTimer = window.setInterval(() => {
             simElapsed += 0.25;
@@ -181,6 +240,9 @@ export function initVcrPlayer() {
             }
             if (progressEl) {
                 progressEl.style.width = `${(simElapsed / SIM_DURATION) * 100}%`;
+            }
+            if (timecodeEl) {
+                timecodeEl.textContent = `${fmtTime(simElapsed)} / ${fmtTime(SIM_DURATION)}`;
             }
             window.__crtAudioEnergy = 0.48 + Math.sin(performance.now() * 0.006) * 0.32;
         }, 250);
@@ -232,8 +294,11 @@ export function initVcrPlayer() {
     });
 
     volumeInput?.addEventListener('input', () => {
-        const vol = Number(volumeInput.value) / 100;
+        const pct = Number(volumeInput.value);
+        const vol = pct / 100;
+        renderVolumeOsd(pct);
         if (audioEl) audioEl.volume = vol;
+        if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(pct);
         if (isPlaying && synthGain && audioCtx) {
             synthGain.gain.setTargetAtTime(Math.max(0, Math.min(0.055, vol * 0.055)), audioCtx.currentTime, 0.08);
         }
@@ -260,5 +325,6 @@ export function initVcrPlayer() {
     });
 
     window.addEventListener('pagehide', stopAudioEngines, { once: true });
+    renderVolumeOsd(Number(volumeInput?.value || 45));
     renderTrack();
 }

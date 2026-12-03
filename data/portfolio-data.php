@@ -21,8 +21,8 @@ return [
             'dasmedsPortfolio.github.io',
         ],
         'accent' => [
-            'dark' => '#D2FF00',
-            'light' => '#3A6600',
+            'dark' => '#A3A380',
+            'light' => '#606040',
         ],
         'skipToContent' => 'Skip to main content',
         'copyright' => 'Pat Kristian Manalastas',
@@ -583,6 +583,7 @@ return [
                 'artist' => 'IV of Spades',
                 'album' => 'Andalucia (2025)',
                 'audioUrl' => '',
+                'youtubeId' => '',
                 'externalUrl' => 'https://open.spotify.com/search/Konsensya%20IV%20of%20Spades',
             ],
             [
@@ -590,6 +591,7 @@ return [
                 'artist' => 'IV of Spades',
                 'album' => 'Andalucia (2025)',
                 'audioUrl' => '',
+                'youtubeId' => 'D0k3n4ugaX0',
                 'externalUrl' => 'https://open.spotify.com/search/Tamis%20ng%20Pagkakamali%20IV%20of%20Spades',
             ],
             [
@@ -597,6 +599,7 @@ return [
                 'artist' => 'Joji',
                 'album' => 'Piss in the Wind (2026)',
                 'audioUrl' => '',
+                'youtubeId' => 'gH0K2EfgbxM',
                 'externalUrl' => 'https://open.spotify.com/search/Love%20You%20Less%20Joji',
             ],
             [
@@ -604,6 +607,7 @@ return [
                 'artist' => 'Ilan Eshkeri (feat. Clare Uchima)',
                 'album' => 'Ghost of Tsushima OST',
                 'audioUrl' => '',
+                'youtubeId' => 'YIHFNdQ_68I',
                 'externalUrl' => 'https://open.spotify.com/search/The%20Way%20of%20the%20Ghost%20Ilan%20Eshkeri',
             ],
             [
@@ -611,6 +615,7 @@ return [
                 'artist' => 'Joji',
                 'album' => '',
                 'audioUrl' => '',
+                'youtubeId' => 'g8SQa3icsj4',
                 'externalUrl' => 'https://open.spotify.com/search/Blah%20Blah%20Joji',
             ],
             [
@@ -618,6 +623,7 @@ return [
                 'artist' => 'Twenty One Pilots',
                 'album' => 'Breach: Digital Remains',
                 'audioUrl' => '',
+                'youtubeId' => 'uGX0lSfWgWY',
                 'externalUrl' => 'https://open.spotify.com/search/Drag%20Path%20Twenty%20One%20Pilots',
             ],
             [
@@ -625,6 +631,7 @@ return [
                 'artist' => 'Twenty One Pilots',
                 'album' => 'Trench (2018)',
                 'audioUrl' => '',
+                'youtubeId' => 'eJnQBXmZ7Ek',
                 'externalUrl' => 'https://open.spotify.com/search/Chlorine%20Twenty%20One%20Pilots',
             ],
             [
@@ -632,6 +639,7 @@ return [
                 'artist' => 'Joji',
                 'album' => 'Piss in the Wind',
                 'audioUrl' => '',
+                'youtubeId' => 'acA8Rr3gEco',
                 'externalUrl' => 'https://open.spotify.com/search/Past%20Wont%20Leave%20My%20Bed%20Joji',
             ],
             [
@@ -639,6 +647,7 @@ return [
                 'artist' => 'Joji',
                 'album' => 'Nectar (2020)',
                 'audioUrl' => '',
+                'youtubeId' => 'Bv-1BnoB75k',
                 'externalUrl' => 'https://open.spotify.com/search/Like%20You%20Do%20Joji',
             ],
             [
@@ -646,6 +655,7 @@ return [
                 'artist' => "Her's",
                 'album' => "Invitation to Her's",
                 'audioUrl' => '',
+                'youtubeId' => 'T0Ry1m0Blug',
                 'externalUrl' => 'https://open.spotify.com/search/Harvey%20Hers',
             ],
             [
@@ -653,6 +663,7 @@ return [
                 'artist' => 'IV of Spades',
                 'album' => 'Single (2026)',
                 'audioUrl' => '',
+                'youtubeId' => 'n41MxIWVZWg',
                 'externalUrl' => 'https://open.spotify.com/search/Isang%20Pag-Ibig%20IV%20of%20Spades',
             ],
             [
@@ -660,6 +671,7 @@ return [
                 'artist' => 'Keiki Kobayashi (feat. Sara Parkman)',
                 'album' => 'PROJECT ACES',
                 'audioUrl' => '',
+                'youtubeId' => 'DGjhIi_Pp98',
                 'externalUrl' => 'https://open.spotify.com/search/Ace%20Combat%20Everflow%20Keiki%20Kobayashi',
             ],
             [
@@ -667,6 +679,7 @@ return [
                 'artist' => 'YOASOBI',
                 'album' => "Frieren: Beyond Journey's End OP1",
                 'audioUrl' => '',
+                'youtubeId' => 'OIBODIPC_8Y',
                 'externalUrl' => 'https://open.spotify.com/search/Yuusha%20YOASOBI',
             ],
             [
@@ -674,6 +687,7 @@ return [
                 'artist' => 'Jimmie Asche & Rachel Farago',
                 'album' => 'War Thunder OST',
                 'audioUrl' => '',
+                'youtubeId' => 'qM31pWYKPEw',
                 'externalUrl' => 'https://open.spotify.com/search/Dancing%20on%20the%20Edge%20Jimmie%20Asche',
             ],
             [
@@ -681,6 +695,7 @@ return [
                 'artist' => 'Yuka Kitamura',
                 'album' => 'Elden Ring OST',
                 'audioUrl' => '',
+                'youtubeId' => '',
                 'externalUrl' => 'https://open.spotify.com/search/Rennala%20Queen%20of%20the%20Full%20Moon%20Yuka%20Kitamura',
             ],
         ],

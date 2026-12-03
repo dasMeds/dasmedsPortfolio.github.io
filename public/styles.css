@@ -1,31 +1,8 @@
 /* ==========================================================================
-   DASMEDS PORTFOLIO v3 — "HYBRID OS" (ZZZ Kinetic UI × Camera Viewfinder)
-   Full-viewport edge-to-edge framing · GSAP + Three.js + Lenis ready
+   DASMEDS PORTFOLIO v8 — RETRO TELEVISION (CRT BROADCAST)
+   Retained #000000/#0B0B0D CRT Black + GitHub README Phosphor Palette
+   Strictly 3 Fonts: VT323 (OSD) · Space Grotesk (Display) · Fira Code (Mono/Body)
    ========================================================================== */
-
-@font-face {
-    font-family: "Roboto";
-    src: url("/fonts/Roboto/Roboto-VariableFont_wdth,wght.ttf") format("truetype");
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Roboto";
-    src: url("/fonts/Roboto/Roboto-Italic-VariableFont_wdth,wght.ttf") format("truetype");
-    font-style: italic;
-    font-weight: 100 900;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Anton";
-    src: url("/fonts/Anton/Anton-Regular.ttf") format("truetype");
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-}
 
 /* --------------------------------------------------------------------------
    1. Design Tokens
@@ -34,41 +11,44 @@
 :root {
     color-scheme: dark;
 
-    --bg: #0C0D10;
-    --surface: #16181F;
-    --surface-elevated: #1E212B;
-    --surface-input: #1A1D26;
-    --surface-glass: rgba(12, 13, 16, 0.86);
-    --border: rgba(255, 255, 255, 0.12);
-    --border-strong: rgba(255, 255, 255, 0.24);
-    --text: #F5F6F8;
-    --text-muted: #9CA3AF;
-    --text-subtle: #6E7685;
-    --accent: var(--site-accent-dark, #D2FF00);
-    --accent-ink: #0C0D10;
-    --accent-soft: rgba(210, 255, 0, 0.16);
-    --zzz-orange: #FF5E1A;
-    --zzz-cyan: #00E5FF;
-    --success: #00E5FF;
-    --danger: #FF5E1A;
+    --bg: #0B0B0D;
+    --surface: #191A1D;
+    --surface-elevated: #222428;
+    --surface-input: #141518;
+    --surface-glass: rgba(11, 11, 13, 0.86);
+    --border: rgba(96, 96, 64, 0.44);
+    --border-strong: rgba(163, 163, 128, 0.52);
+    --text: #EFEBCE;
+    --text-muted: #D7CE93;
+    --text-subtle: #777777;
+    --accent: var(--site-accent-dark, #A3A380);
+    --accent-ink: #191A1D;
+    --accent-soft: rgba(163, 163, 128, 0.22);
+    --zzz-orange: #9A4E52;
+    --zzz-cyan: #BB8588;
+    --sand: #D7CE93;
+    --terracotta: #D8A48F;
+    --success: #A3A380;
+    --danger: #9A4E52;
 
     /* Ambient Hero Orb */
-    --orb-primary: #F5F6F8;
-    --orb-secondary: #D2FF00;
+    --orb-primary: #EFEBCE;
+    --orb-secondary: #A3A380;
     --orb-primary-opacity: 0.25;
-    --orb-secondary-opacity: 0.18;
+    --orb-secondary-opacity: 0.2;
 
     /* 12-Week GitHub Scale */
-    --gh-0: rgba(255, 255, 255, 0.06);
-    --gh-1: rgba(210, 255, 0, 0.25);
-    --gh-2: rgba(210, 255, 0, 0.48);
-    --gh-3: rgba(210, 255, 0, 0.74);
-    --gh-4: #D2FF00;
+    --gh-0: rgba(96, 96, 64, 0.16);
+    --gh-1: rgba(96, 96, 64, 0.45);
+    --gh-2: rgba(163, 163, 128, 0.65);
+    --gh-3: rgba(215, 206, 147, 0.85);
+    --gh-4: #EFEBCE;
 
-    /* Typography */
-    --font-display: "Anton", Impact, sans-serif;
-    --font-sans: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", monospace;
+    /* Strictly 3 Fonts */
+    --font-osd: "VT323", monospace;
+    --font-display: "Space Grotesk", sans-serif;
+    --font-sans: "Fira Code", monospace;
+    --font-mono: "Fira Code", monospace;
 
     --text-hero: clamp(3.15rem, 8.8vw, 7.75rem);
     --text-h2: clamp(1.9rem, 3.8vw, 3.15rem);
@@ -314,7 +294,7 @@ ul, ol {
     background: linear-gradient(
         to bottom,
         transparent,
-        rgba(210, 255, 0, 0.035) 50%,
+        rgba(163, 163, 128, 0.045) 50%,
         transparent
     );
     animation: crtRetrace 9s linear infinite;
@@ -479,7 +459,7 @@ ul, ol {
     z-index: calc(var(--z-boot) - 1);
     pointer-events: none;
     opacity: 0;
-    background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.25), rgba(255, 94, 26, 0.22) 45%, rgba(210, 255, 0, 0.18) 80%, transparent 100%);
+    background: radial-gradient(circle at 50% 50%, rgba(187, 133, 136, 0.25), rgba(154, 78, 82, 0.22) 45%, rgba(163, 163, 128, 0.18) 80%, transparent 100%);
     mix-blend-mode: screen;
 }
 
@@ -639,7 +619,7 @@ body.is-degaussing .tv-degauss-flash {
 
 .tv-remote-overlay.is-waking .tv-remote-pwr-btn {
     background: var(--accent);
-    box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 0 8px rgba(210, 255, 0, 0.6);
+    box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 0 8px rgba(163, 163, 128, 0.6);
 }
 
 .tv-remote-led {
@@ -718,7 +698,7 @@ body.is-degaussing .tv-degauss-flash {
 }
 
 .container {
-    width: min(1140px, calc(100% - clamp(3.2rem, 10vw, 10rem)));
+    width: min(1480px, calc(100% - clamp(2.2rem, 5vw, 5.5rem)));
     margin-inline: auto;
 }
 
@@ -952,10 +932,10 @@ body.is-degaussing .tv-degauss-flash {
    5. Floating Channel Deck Navigation & Mobile Drawer
    -------------------------------------------------------------------------- */
 
-/* TV Navigation Positioned INSIDE the Television Screen */
+/* Transparent TV On-Screen Display (OSD) Navigation — Zero Solid Background */
 .site-nav.tv-bezel-nav {
     position: fixed;
-    top: max(1.45rem, calc(env(safe-area-inset-top) + 1.1rem));
+    top: max(1.15rem, calc(env(safe-area-inset-top) + 0.75rem));
     inset-inline: 0;
     z-index: calc(var(--z-hud) + 1);
     pointer-events: none;
@@ -966,25 +946,27 @@ body.is-degaussing .tv-degauss-flash {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.34rem 0.65rem;
-    background: rgba(10, 12, 17, 0.72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    gap: 0.75rem;
+    padding: 0.2rem 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 :root[data-theme="light"] .nav-bar.tv-control-deck {
-    background: rgba(248, 250, 252, 0.86);
-    border: 1px solid rgba(15, 23, 42, 0.14);
-    color: #0f172a;
+    background: transparent;
+    border: none;
+    color: var(--text);
 }
 
 .nav-left.tv-tuner-cluster {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.65rem;
+    flex-shrink: 0;
     min-width: 0;
 }
 
@@ -1047,21 +1029,24 @@ body.is-degaussing .tv-degauss-flash {
 .nav-channel-pill {
     display: inline-flex;
     align-items: center;
-    padding: 0.18rem 0.52rem;
-    border-radius: 4px;
-    border: 1px solid rgba(210, 255, 0, 0.28);
-    background: #07090d;
-    font-family: var(--font-mono);
-    font-size: 0.67rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: rgba(25, 26, 29, 0.65);
+    font-family: var(--font-osd);
+    font-size: 1.05rem;
+    line-height: 1;
     letter-spacing: 0.08em;
     color: var(--accent);
+    text-shadow: 0 0 8px var(--accent-soft);
     white-space: nowrap;
+    flex-shrink: 0;
     transition: transform 140ms var(--ease-spring);
 }
 
 :root[data-theme="light"] .nav-channel-pill {
-    background: #14171f;
-    color: #D2FF00;
+    background: #191A1D;
+    color: #EFEBCE;
 }
 
 .nav-channel-pill.is-snapping {
@@ -1072,46 +1057,53 @@ body.is-degaussing .tv-degauss-flash {
 .nav-links.tv-channel-strip {
     display: flex;
     align-items: center;
-    gap: 0.18rem;
-    padding: 0.18rem;
-    border-radius: 6px;
-    background: rgba(5, 6, 9, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 0.25rem;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    border: none;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-:root[data-theme="light"] .nav-links.tv-channel-strip {
-    background: rgba(15, 23, 42, 0.08);
-    border-color: rgba(15, 23, 42, 0.12);
+.nav-links.tv-channel-strip::-webkit-scrollbar {
+    display: none;
 }
 
 .nav-link {
     display: inline-flex;
     align-items: center;
     gap: 0.28rem;
-    padding: 0.28rem 0.54rem;
-    border-radius: 4px;
+    padding: 0.24rem 0.5rem;
+    border-radius: 3px;
+    font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--text-muted);
-    transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+    white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
 }
 
 .nav-ch {
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-family: var(--font-osd);
+    font-size: 0.95rem;
+    line-height: 1;
     color: var(--text-subtle);
 }
 
 .nav-link:hover {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(163, 163, 128, 0.14);
 }
 
 .nav-link.is-active {
     color: var(--accent-ink);
     background: var(--accent);
     box-shadow: 0 0 12px var(--accent-soft);
+    text-shadow: none;
 }
 
 .nav-link.is-active .nav-ch {
@@ -1120,13 +1112,14 @@ body.is-degaussing .tv-degauss-flash {
 }
 
 .nav-link-tx {
-    border: 1px solid rgba(255, 94, 26, 0.35);
+    border: 1px solid rgba(154, 78, 82, 0.55);
 }
 
 .nav-actions.tv-hardware-switches {
     display: flex;
     align-items: center;
     gap: 0.32rem;
+    flex-shrink: 0;
 }
 
 .tv-switch-btn,
@@ -1135,19 +1128,20 @@ body.is-degaussing .tv-degauss-flash {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    min-height: 1.95rem;
-    padding: 0.24rem 0.54rem;
-    border-radius: 5px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: linear-gradient(180deg, #212531 0%, #151821 100%);
+    min-height: 1.85rem;
+    padding: 0.2rem 0.48rem;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: rgba(25, 26, 29, 0.55);
     color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-family: var(--font-osd);
+    font-size: 0.95rem;
+    line-height: 1;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease, transform 140ms var(--ease-spring);
+    box-shadow: none;
+    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
 }
 
 :root[data-theme="light"] .tv-switch-btn,
@@ -3128,9 +3122,9 @@ body.is-degaussing .tv-degauss-flash {
     transform: translate(-50%, 16px);
     width: min(860px, calc(100vw - 2.6rem));
     z-index: calc(var(--z-nav) + 1);
-    background: linear-gradient(180deg, #171a22 0%, #0c0e13 100%);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-top-color: rgba(210, 255, 0, 0.32);
+    background: linear-gradient(180deg, #191A1D 0%, #0B0B0D 100%);
+    border: 1px solid rgba(96, 96, 64, 0.45);
+    border-top-color: rgba(163, 163, 128, 0.55);
     border-radius: 10px;
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     opacity: 0;
@@ -3319,9 +3313,28 @@ body.is-degaussing .tv-degauss-flash {
 }
 
 .vcr-queue-item.is-active {
-    border-color: rgba(210, 255, 0, 0.35);
-    background: rgba(210, 255, 0, 0.08);
+    border-color: rgba(163, 163, 128, 0.45);
+    background: rgba(163, 163, 128, 0.12);
     color: var(--accent);
+}
+
+.vcr-timecode,
+.vcr-vol-osd {
+    font-family: var(--font-osd);
+    font-size: 1rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--sand);
+    white-space: nowrap;
+}
+
+.vcr-yt-host {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
 }
 
 .vcr-q-num {

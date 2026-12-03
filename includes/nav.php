@@ -164,11 +164,14 @@ $firstTrack = $tracks[0] ?? [];
             <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
 
+        <span class="vcr-timecode" id="vcr-timecode">00:00 / 00:00</span>
+
         <div class="vcr-controls">
             <button type="button" class="vcr-btn" id="vcr-prev" aria-label="Previous track" title="Previous">◀◀</button>
             <button type="button" class="vcr-btn vcr-btn-play" id="vcr-play" aria-label="Play or pause" title="Play / Pause">▶</button>
             <button type="button" class="vcr-btn" id="vcr-next" aria-label="Next track" title="Next">▶▶</button>
             <button type="button" class="vcr-btn" id="vcr-shuffle" aria-label="Shuffle playlist" aria-pressed="false" title="Shuffle">SHF</button>
+            <span class="vcr-vol-osd" id="vcr-vol-osd" aria-hidden="true">VOL |||||-------</span>
             <input type="range" class="vcr-volume" id="vcr-volume" min="0" max="100" value="45" aria-label="Tape deck volume">
             <a
                 href="<?= e($firstTrack['externalUrl'] ?? ($playlist['sourceUrl'] ?? '#')) ?>"
@@ -185,6 +188,7 @@ $firstTrack = $tracks[0] ?? [];
         </div>
     </div>
 
+    <div class="vcr-yt-host" id="vcr-yt-host" aria-hidden="true"></div>
     <div class="vcr-progress-track">
         <div class="vcr-progress-fill" id="vcr-progress-fill"></div>
     </div>

@@ -100,8 +100,8 @@ export function initScene() {
 
     const updateThemeColors = () => {
         const styles = getComputedStyle(document.documentElement);
-        const primary = styles.getPropertyValue('--orb-primary').trim() || '#F4F4F6';
-        const secondary = styles.getPropertyValue('--orb-secondary').trim() || '#C6F94E';
+        const primary = styles.getPropertyValue('--orb-primary').trim() || '#EFEBCE';
+        const secondary = styles.getPropertyValue('--orb-secondary').trim() || '#A3A380';
         const primaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-primary-opacity')) || 0.24;
         const secondaryOpacity = Number.parseFloat(styles.getPropertyValue('--orb-secondary-opacity')) || 0.16;
 
